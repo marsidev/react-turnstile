@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { DEFAULT_SCRIPT_ID, checkElementExistence } from "./utils";
+import { DEFAULT_SCRIPT_ID, checkScriptExistence } from "./utils";
 
 export default function useObserveScript(scriptId = DEFAULT_SCRIPT_ID) {
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
   useEffect(() => {
     const checkScriptExists = () => {
-      if (checkElementExistence(scriptId)) {
+      if (checkScriptExistence(scriptId)) {
         setScriptLoaded(true);
       }
     };

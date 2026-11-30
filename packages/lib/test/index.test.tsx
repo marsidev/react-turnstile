@@ -86,6 +86,39 @@ describe("Script onError", () => {
   });
 });
 
+describe("Script upgraded by Turnstile", () => {
+  // On a long-lived page Turnstile upgrades itself: it replaces its own script
+  // element with a new one loaded with `_upgrade=true`, and that element has no id.
+  const mockUpgradedTurnstile = () => {
+    const script = document.createElement("script");
+    script.src = `${SCRIPT_URL}?render=explicit&_upgrade=true&_cb=1`;
+    document.head.appendChild(script);
+    window.turnstile = {
+      render: vi.fn(() => "widget-id"),
+      remove: vi.fn()
+    } as unknown as Window["turnstile"];
+  };
+
+  afterEach(() => {
+    cleanup();
+    delete window.turnstile;
+    resetDom();
+  });
+
+  it("does not inject a second script", () => {
+    mockUpgradedTurnstile();
+    injectTurnstileScript({});
+    expect(document.querySelectorAll(`script[src^="${SCRIPT_URL}"]`)).toHaveLength(1);
+  });
+
+  it("renders the widget with the upgraded script", async () => {
+    mockUpgradedTurnstile();
+    render(<Turnstile siteKey={DEMO_SITEKEY.pass} />);
+    await waitFor(() => expect(window.turnstile?.render).toHaveBeenCalledTimes(1));
+    expect(document.querySelectorAll(`script[src^="${SCRIPT_URL}"]`)).toHaveLength(1);
+  });
+});
+
 describe("Invalid render parameters", () => {
   // Cloudflare's api.js validates the render parameters up front and throws a
   // `TurnstileError` for invalid ones (empty sitekey, unknown theme/size/appearance,
