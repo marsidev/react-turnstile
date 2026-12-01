@@ -4,8 +4,8 @@ Thank you for your interest in contributing! This guide will help you get starte
 
 ## Prerequisites
 
-- **Node.js 24+** (we recommend using [nvm](https://github.com/nvm-sh/nvm))
-- **pnpm** (package manager - will be auto-installed via corepack)
+- **Node.js 24+** (pinned in `.node-version`; we recommend [nvm](https://github.com/nvm-sh/nvm))
+- **pnpm 11** (managed via `packageManager` - run `corepack enable` if `pnpm` is not available)
 
 ## Quick Start
 
@@ -26,7 +26,7 @@ The dev server will start:
 - Library build with hot module replacement (via tsdown)
 - Next.js demo app on port 3333
 
-Visit [http://localhost:3333](http://localhost:3333) to see the demo.
+Visit [http://localhost:3333](http://localhost:3333) to see the demo. To work on the playground site (`site/`) instead, run `pnpm site:dev`.
 
 ## Development Workflow
 
@@ -82,6 +82,7 @@ pnpm test:e2e --project=site     # the site, built and served in workerd
 
 Playwright starts both apps itself, so the tests always run against your checkout.
 The `site` project builds the site first, which makes its first run slower.
+On a fresh setup, install the Playwright browser binary once before running E2E tests: `pnpm exec playwright install chromium`.
 
 ### Pre-commit Hooks
 
@@ -99,22 +100,30 @@ The `site` project builds the site first, which makes its first run slower.
 .
 ├── packages/lib/          # Library source code (@marsidev/react-turnstile)
 │   ├── src/               # Source code
+│   ├── test/              # Integration tests (Vitest)
 │   ├── dist/              # Build output
 │   └── package.json       # Library package config
-├── demos/nextjs/          # Next.js demo app
+├── demos/nextjs/          # Next.js demo app (drives the `nextjs` E2E suite)
+├── site/                  # Playground site (Cloudflare Workers / workerd)
 ├── docs/                  # Documentation
-└── test/                  # E2E tests (Playwright)
+└── test/                  # E2E tests (Playwright: `e2e/` and `site/`)
 ```
 
 ## Making Changes
 
 1. **Fork** the [repository](https://github.com/marsidev/react-turnstile/fork) and clone it
 2. **Create a branch** from `main` for your changes
-3. **Make your changes** with clear, focused commits
-4. **Run checks** before committing: `pnpm check`
+3. **Make your changes** with clear, focused, **signed** commits (see below)
+4. **Build and run checks** before pushing: `pnpm lib:build && pnpm check && pnpm test`
 5. **Add a changeset** for any user-facing change: `pnpm changeset`
-6. **Test your changes** with the demo app: `pnpm dev`
+6. **Test your changes** with the demo app (`pnpm dev`) or playground (`pnpm site:dev`)
 7. **Submit a PR** with a clear description
+
+**Keep in mind:**
+
+- **Signed commits:** `main` requires [verified commit signatures](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) (SSH or GPG). Please sign your commits before opening a PR.
+- **Zero runtime dependencies:** `packages/lib` has no runtime dependencies (only `react`/`react-dom` peers) - please keep it that way.
+- **Exact versions:** `pnpm-workspace.yaml` enforces `saveExact: true`, so any dev dependency updates should use exact versions (no `^` ranges).
 
 ## Changesets
 
