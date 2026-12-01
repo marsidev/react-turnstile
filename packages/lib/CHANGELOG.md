@@ -1,5 +1,11 @@
 # @marsidev/react-turnstile
 
+## 1.6.4
+
+### Patch Changes
+
+- [#378](https://github.com/marsidev/react-turnstile/pull/378) [`2307d54`](https://github.com/marsidev/react-turnstile/commit/2307d5461cf77a3e12671c9948eb102bc873b3d2) Thanks [@wfatih](https://github.com/wfatih)! - Recognise the Turnstile script after Turnstile upgrades itself. On a long-lived page Turnstile replaces its own script element with one that has no id, so a widget mounted afterwards injected `api.js` a second time ("Turnstile already has been loaded") and its onload callback was never found. Any script loaded from `SCRIPT_URL` now counts as the Turnstile script.
+
 ## 1.6.3
 
 ### Patch Changes
