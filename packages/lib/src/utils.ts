@@ -6,12 +6,17 @@ export const DEFAULT_CONTAINER_ID = "cf-turnstile";
 export const DEFAULT_ONLOAD_NAME = "onloadTurnstileCallback";
 
 /**
- * Function to check if an element with the given id exists in the document.
+ * Function to check if the Turnstile script is already in the document.
  *
- * @param id Id of the element to check.
+ * Besides the element with the given id, any script loaded from `SCRIPT_URL`
+ * counts: when Turnstile upgrades itself on a long-lived page it replaces its
+ * own script element with one that has no id.
+ *
+ * @param id Id of the script element to check.
  * @returns
  */
-export const checkElementExistence = (id: string) => !!document.getElementById(id);
+export const checkScriptExistence = (id: string) =>
+  !!document.getElementById(id) || !!document.querySelector(`script[src^="${SCRIPT_URL}"]`);
 
 /**
  * Function to inject the cloudflare turnstile script
@@ -34,7 +39,7 @@ export const injectTurnstileScript = ({
 }: InjectTurnstileScriptParams) => {
   const scriptId = id || DEFAULT_SCRIPT_ID;
 
-  if (checkElementExistence(scriptId)) {
+  if (checkScriptExistence(scriptId)) {
     return;
   }
 
