@@ -3,6 +3,7 @@ import { vi } from "vitest";
 import { createRef } from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import {
+  CHINA_SCRIPT_URL,
   DEFAULT_CONTAINER_ID,
   DEFAULT_ONLOAD_NAME,
   DEFAULT_SCRIPT_ID,
@@ -89,9 +90,9 @@ describe("Script onError", () => {
 describe("Script upgraded by Turnstile", () => {
   // On a long-lived page Turnstile upgrades itself: it replaces its own script
   // element with a new one loaded with `_upgrade=true`, and that element has no id.
-  const mockUpgradedTurnstile = () => {
+  const mockUpgradedTurnstile = (scriptUrl = SCRIPT_URL) => {
     const script = document.createElement("script");
-    script.src = `${SCRIPT_URL}?render=explicit&_upgrade=true&_cb=1`;
+    script.src = `${scriptUrl}?render=explicit&_upgrade=true&_cb=1`;
     document.head.appendChild(script);
     window.turnstile = {
       render: vi.fn(() => "widget-id"),
@@ -116,6 +117,91 @@ describe("Script upgraded by Turnstile", () => {
     render(<Turnstile siteKey={DEMO_SITEKEY.pass} />);
     await waitFor(() => expect(window.turnstile?.render).toHaveBeenCalledTimes(1));
     expect(document.querySelectorAll(`script[src^="${SCRIPT_URL}"]`)).toHaveLength(1);
+  });
+
+  it("does not inject a second script when the China script was upgraded", () => {
+    mockUpgradedTurnstile(CHINA_SCRIPT_URL);
+    injectTurnstileScript({ scriptOptions: { region: "china" } });
+    injectTurnstileScript({});
+    expect(document.querySelectorAll("script")).toHaveLength(1);
+    expect(document.querySelectorAll(`script[src^="${CHINA_SCRIPT_URL}"]`)).toHaveLength(1);
+  });
+
+  it("renders the widget with an upgraded China script", async () => {
+    mockUpgradedTurnstile(CHINA_SCRIPT_URL);
+    render(<Turnstile scriptOptions={{ region: "china" }} siteKey={DEMO_SITEKEY.pass} />);
+    await waitFor(() => expect(window.turnstile?.render).toHaveBeenCalledTimes(1));
+    expect(document.querySelectorAll("script")).toHaveLength(1);
+    expect(document.querySelectorAll(`script[src^="${CHINA_SCRIPT_URL}"]`)).toHaveLength(1);
+  });
+});
+
+describe("Region script URL", () => {
+  afterEach(() => {
+    cleanup();
+    delete window.turnstile;
+    resetDom();
+  });
+
+  it('injects the global script when region is "world"', async () => {
+    const onLoadScript = vi.fn();
+    render(
+      <Turnstile
+        onLoadScript={onLoadScript}
+        scriptOptions={{ region: "world" }}
+        siteKey={DEMO_SITEKEY.pass}
+      />
+    );
+    const script = document.getElementById(DEFAULT_SCRIPT_ID) as HTMLScriptElement | null;
+    expect(script).toBeTruthy();
+    expect(script?.src).toBe(`${SCRIPT_URL}?onload=${DEFAULT_ONLOAD_NAME}&render=explicit`);
+    await waitFor(() => expect(onLoadScript).toHaveBeenCalledTimes(1));
+  });
+
+  it('injects the China script when region is "china"', async () => {
+    const onLoadScript = vi.fn();
+    render(
+      <Turnstile
+        onLoadScript={onLoadScript}
+        scriptOptions={{ region: "china" }}
+        siteKey={DEMO_SITEKEY.pass}
+      />
+    );
+    const script = document.getElementById(DEFAULT_SCRIPT_ID) as HTMLScriptElement | null;
+    expect(script).toBeTruthy();
+    expect(script?.src).toBe(`${CHINA_SCRIPT_URL}?onload=${DEFAULT_ONLOAD_NAME}&render=explicit`);
+    await waitFor(() => expect(onLoadScript).toHaveBeenCalledTimes(1));
+  });
+
+  it('injects the China script via injectTurnstileScript when region is "china"', () => {
+    injectTurnstileScript({ scriptOptions: { region: "china" } });
+    const script = document.getElementById(DEFAULT_SCRIPT_ID) as HTMLScriptElement | null;
+    expect(script).toBeTruthy();
+    expect(script?.src).toBe(`${CHINA_SCRIPT_URL}?onload=${DEFAULT_ONLOAD_NAME}&render=explicit`);
+  });
+
+  it("observes a manually injected China script without an id", async () => {
+    const renderMock = vi.fn(() => "widget-id");
+    window.turnstile = {
+      render: renderMock,
+      remove: vi.fn()
+    } as unknown as Window["turnstile"];
+
+    render(
+      <Turnstile
+        injectScript={false}
+        scriptOptions={{ region: "china" }}
+        siteKey={DEMO_SITEKEY.pass}
+      />
+    );
+    expect(document.querySelector("script")).toBeNull();
+    expect(renderMock).not.toHaveBeenCalled();
+
+    const script = document.createElement("script");
+    script.src = `${CHINA_SCRIPT_URL}?render=explicit`;
+    document.head.appendChild(script);
+
+    await waitFor(() => expect(renderMock).toHaveBeenCalledTimes(1));
   });
 });
 

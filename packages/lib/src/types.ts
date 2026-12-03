@@ -121,6 +121,13 @@ export interface ComponentRenderOptions extends Pick<
   offlabelShowHelp?: Turnstile.RenderParameters["offlabel-show-help"];
 }
 
+/**
+ * Region where the Turnstile widget is hosted.
+ * Must match the region selected when creating the widget in Cloudflare; a mismatch results in error code `400021`.
+ * See {@link https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/ Turnstile in China} for more info.
+ */
+export type TurnstileRegion = "world" | "china";
+
 /** Custom options for the injected script. */
 export interface ScriptOptions {
   /**
@@ -167,6 +174,16 @@ export interface ScriptOptions {
    * @default undefined
    */
   crossOrigin?: string;
+
+  /**
+   * Region for the injected Turnstile script endpoint.
+   * Use `"china"` for China domain widgets to load `api.js` from `challenges.cloudflare-cn.com`.
+   * Must match the widget's configured region (a mismatch results in error code `400021`). Turnstile loads a single
+   * script per page, so all widgets on a page share one region. This option has no effect if `injectScript` is set to `false`.
+   * See {@link https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/ Turnstile in China} for more info.
+   * @default "world"
+   */
+  region?: TurnstileRegion;
 }
 
 /** `<Turnstile />` component props */
