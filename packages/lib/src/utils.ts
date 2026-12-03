@@ -1,6 +1,7 @@
 import { ContainerSizeSet, InjectTurnstileScriptParams } from "./types";
 
 export const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+export const CHINA_SCRIPT_URL = "https://challenges.cloudflare-cn.com/turnstile/v0/api.js";
 export const DEFAULT_SCRIPT_ID = "cf-turnstile-script";
 export const DEFAULT_CONTAINER_ID = "cf-turnstile";
 export const DEFAULT_ONLOAD_NAME = "onloadTurnstileCallback";
@@ -9,14 +10,15 @@ export const DEFAULT_ONLOAD_NAME = "onloadTurnstileCallback";
  * Function to check if the Turnstile script is already in the document.
  *
  * Besides the element with the given id, any script loaded from `SCRIPT_URL`
- * counts: when Turnstile upgrades itself on a long-lived page it replaces its
- * own script element with one that has no id.
+ * or `CHINA_SCRIPT_URL` counts: when Turnstile upgrades itself on a long-lived
+ * page it replaces its own script element with one that has no id.
  *
  * @param id Id of the script element to check.
  * @returns
  */
 export const checkScriptExistence = (id: string) =>
-  !!document.getElementById(id) || !!document.querySelector(`script[src^="${SCRIPT_URL}"]`);
+  !!document.getElementById(id) ||
+  !!document.querySelector(`script[src^="${SCRIPT_URL}"], script[src^="${CHINA_SCRIPT_URL}"]`);
 
 /**
  * Function to inject the cloudflare turnstile script
@@ -34,7 +36,8 @@ export const injectTurnstileScript = ({
     id = "",
     appendTo,
     onError,
-    crossOrigin = ""
+    crossOrigin = "",
+    region = "world"
   } = {}
 }: InjectTurnstileScriptParams) => {
   const scriptId = id || DEFAULT_SCRIPT_ID;
@@ -46,7 +49,8 @@ export const injectTurnstileScript = ({
   const script = document.createElement("script");
   script.id = scriptId;
 
-  script.src = `${SCRIPT_URL}?onload=${onLoadCallbackName}&render=${render}`;
+  const scriptUrl = region === "china" ? CHINA_SCRIPT_URL : SCRIPT_URL;
+  script.src = `${scriptUrl}?onload=${onLoadCallbackName}&render=${render}`;
 
   // Prevent duplicate script injection with the same src
   if (document.querySelector(`script[src="${script.src}"]`)) {

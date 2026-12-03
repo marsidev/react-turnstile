@@ -63,3 +63,27 @@ export default function Widget() {
 <Info>
 	When manually injecting the script, the only valid property for `scriptOptions` is the `id`, and it needs to match the ID of the script tag.
 </Info>
+
+For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, use `CHINA_SCRIPT_URL` (`https://challenges.cloudflare-cn.com/turnstile/v0/api.js`) instead of `SCRIPT_URL`:
+
+```tsx
+import { CHINA_SCRIPT_URL, DEFAULT_SCRIPT_ID, Turnstile } from "@marsidev/react-turnstile";
+import Script from "next/script";
+
+export default function Widget() {
+  return (
+    <>
+      <Script
+        id={DEFAULT_SCRIPT_ID}
+        src={CHINA_SCRIPT_URL}
+        strategy="beforeInteractive"
+      />
+
+      <Turnstile
+        injectScript={false}
+        siteKey="{{ siteKey }}"
+      />
+    </>
+  );
+}
+```
