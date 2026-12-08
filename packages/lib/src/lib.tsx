@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -18,6 +19,8 @@ import {
   getTurnstileSizeOpts,
   injectTurnstileScript
 } from "./utils";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 let turnstileState: "unloaded" | "loading" | "ready" = "unloaded";
 
@@ -286,6 +289,25 @@ export const Turnstile = forwardRef<TurnstileInstance | undefined, TurnstileProp
     [containerId, turnstileLoaded, renderConfig, defaultContainerStyle, tryRenderWidget]
   );
 
+  // Track mount state before useImperativeHandle so ref re-attachment (StrictMode /
+  // React 19 <Activity>) sees isMounted=true, and defer wait cancellation to a
+  // microtask so synchronous mount replays do not abort in-flight waits.
+  useIsomorphicLayoutEffect(() => {
+    isMounted.current = true;
+    const cleanups = pendingResponseCleanups.current;
+    return () => {
+      isMounted.current = false;
+      queueMicrotask(() => {
+        if (!isMounted.current) {
+          for (const cancel of cleanups) {
+            cancel();
+          }
+          cleanups.clear();
+        }
+      });
+    };
+  }, []);
+
   useImperativeHandle(ref, () => {
     const { turnstile } = window;
     return {
@@ -472,19 +494,6 @@ export const Turnstile = forwardRef<TurnstileInstance | undefined, TurnstileProp
   useEffect(() => {
     setContainerStyle(defaultContainerStyle);
   }, [defaultContainerStyle]);
-
-  // Cancel any pending getResponsePromise() waits when the component unmounts
-  useEffect(() => {
-    isMounted.current = true;
-    const cleanups = pendingResponseCleanups.current;
-    return () => {
-      isMounted.current = false;
-      for (const cancel of cleanups) {
-        cancel();
-      }
-      cleanups.clear();
-    };
-  }, []);
 
   // onLoadScript callback
   useEffect(() => {

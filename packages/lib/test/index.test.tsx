@@ -1,6 +1,6 @@
 import type { MockInstance } from "vitest";
 import { vi } from "vitest";
-import { createRef } from "react";
+import { StrictMode, createRef } from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import {
   CHINA_SCRIPT_URL,
@@ -335,10 +335,10 @@ describe("getResponsePromise", () => {
     render(<Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />);
 
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-    const promise = ref.current!.getResponsePromise(500, 100);
+    const promise = ref.current!.getResponsePromise(250, 100);
     const assertion = expect(promise).rejects.toThrow("Timeout");
 
-    await vi.advanceTimersByTimeAsync(500);
+    await vi.advanceTimersByTimeAsync(250);
     await assertion;
 
     expect(vi.getTimerCount()).toBe(0);
@@ -436,6 +436,46 @@ describe("getResponsePromise", () => {
 
     unmount();
     await longAssertion;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps mount-time and callback-ref waits alive under StrictMode", async () => {
+    vi.useFakeTimers();
+    let solveCallback: ((token: string) => void) | undefined;
+    const renderMock = vi.fn((_container: unknown, params: RenderParameters) => {
+      solveCallback = params.callback;
+      return "widget-strict";
+    });
+    const script = document.createElement("script");
+    script.id = DEFAULT_SCRIPT_ID;
+    document.head.appendChild(script);
+    window.turnstile = {
+      render: renderMock,
+      remove: vi.fn(),
+      getResponse: vi.fn(() => "strict-token")
+    } as unknown as Window["turnstile"];
+
+    const promises: Promise<string>[] = [];
+    const handleRef = (instance: TurnstileInstance | undefined) => {
+      if (instance && promises.length < 2) {
+        promises.push(instance.getResponsePromise(5000, 100));
+      }
+    };
+
+    render(
+      <StrictMode>
+        <Turnstile ref={handleRef} injectScript={false} siteKey={DEMO_SITEKEY.pass} />
+      </StrictMode>
+    );
+
+    await vi.advanceTimersByTimeAsync(150);
+    expect(renderMock).toHaveBeenCalled();
+
+    solveCallback?.("strict-token");
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(promises.length).toBe(2);
+    await expect(Promise.all(promises)).resolves.toEqual(["strict-token", "strict-token"]);
     expect(vi.getTimerCount()).toBe(0);
   });
 });
