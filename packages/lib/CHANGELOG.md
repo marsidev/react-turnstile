@@ -1,5 +1,15 @@
 # @marsidev/react-turnstile
 
+## 1.7.0
+
+### Minor Changes
+
+- [#388](https://github.com/marsidev/react-turnstile/pull/388) [`43d9407`](https://github.com/marsidev/react-turnstile/commit/43d94071913dc8f6136465fe029181826ee3246c) Thanks [@SukkaW](https://github.com/SukkaW)! - Add Mainland China support via `scriptOptions.region` (`"world" | "china"`, default `"world"`), exporting `CHINA_SCRIPT_URL` (`https://challenges.cloudflare-cn.com/turnstile/v0/api.js`) and `TurnstileRegion`, and recognizing the China script URL when checking for an existing or self-upgraded Turnstile script.
+
+### Patch Changes
+
+- [#391](https://github.com/marsidev/react-turnstile/pull/391) [`875de31`](https://github.com/marsidev/react-turnstile/commit/875de31b3d32f8457d8e8f8aa164b10c3c32ffdf) Thanks [@marsidev](https://github.com/marsidev)! - Stop `getResponsePromise()` from continuing to poll after it times out or after `<Turnstile>` unmounts, and reject pending waits on unmount.
+
 ## 1.6.4
 
 ### Patch Changes
