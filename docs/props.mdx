@@ -92,6 +92,7 @@ When `onError` is not provided, invalid render parameters are logged with `conso
 | `onLoadCallbackName` | string   | `"onloadTurnstileCallback"` | Custom name of the onload callback.  This option has no effect if `injectScript` is set to false.                     |
 | `onError`            | function | `undefined`                 | Callback invoked when script fails to load (e.g. Cloudflare has an outage).                                           |
 | `crossOrigin`        | string   | `undefined`                 | Custom crossOrigin for the injected script.                                                                           |
+| `region`             | string   | `"world"`                   | Region for the injected Turnstile script endpoint: `"world"` (`challenges.cloudflare.com`) or `"china"` (`challenges.cloudflare-cn.com`) for [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/). Must match the widget's region. This option has no effect if `injectScript` is set to false. |
 
 #### Performance tip: preconnect to Cloudflare
 
@@ -99,6 +100,12 @@ Cloudflare [recommends](https://developers.cloudflare.com/turnstile/get-started/
 
 ```html
 <link rel="preconnect" href="https://challenges.cloudflare.com" />
+```
+
+For a China domain widget (`scriptOptions={{ region: "china" }}`), preconnect to the China-hosted domain instead:
+
+```html
+<link rel="preconnect" href="https://challenges.cloudflare-cn.com" />
 ```
 
 Place it in your document `<head>`, ideally server-rendered. For example, in a Next.js (App Router) root layout:

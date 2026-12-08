@@ -120,6 +120,8 @@ Keep the secret key on the server (here in the `TURNSTILE_SECRET_KEY` environmen
 
 Siteverify also accepts the visitor's IP as an optional `remoteip` parameter. Only send it when your platform gives you an IP clients can't forge, such as `CF-Connecting-IP` when all traffic goes through Cloudflare. Never send the first value of `X-Forwarded-For`, which the client can set to anything.
 
+For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, send Siteverify requests to `https://challenges.cloudflare-cn.com/turnstile/v0/siteverify` from a backend with a Mainland China source IP address. Cross-border token validation from outside Mainland China is not supported.
+
 <Info>
   Check out [Cloudflare official docs](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) for more info about server side validation.
 </Info>
