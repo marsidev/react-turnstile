@@ -93,6 +93,8 @@ export const Turnstile = forwardRef<TurnstileInstance | undefined, TurnstileProp
   const [turnstileLoaded, setTurnstileLoaded] = useState(false);
   const widgetId = useRef<string | undefined | null>(undefined);
   const widgetSolved = useRef(false);
+  const isMounted = useRef(true);
+  const pendingResponseCleanups = useRef<Set<() => void>>(new Set());
   const containerId = id || DEFAULT_CONTAINER_ID;
 
   // Stable callback references. Only used when rerenderOnCallbackChange is false
@@ -296,40 +298,59 @@ export const Turnstile = forwardRef<TurnstileInstance | undefined, TurnstileProp
         return turnstile.getResponse(widgetId.current);
       },
 
-      async getResponsePromise(timeout = 30000, retry = 100) {
-        return new Promise((resolve, reject) => {
-          let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      getResponsePromise(timeout = 30000, retry = 100) {
+        if (!isMounted.current) {
+          return Promise.reject(new Error("Turnstile component unmounted"));
+        }
 
-          const checkLoaded = async () => {
+        return new Promise<string>((resolve, reject) => {
+          let settled = false;
+          let timeoutId: ReturnType<typeof setTimeout> | undefined;
+          let retryId: ReturnType<typeof setTimeout> | undefined;
+
+          const settle = (fn: () => void) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            clearTimeout(retryId);
+            pendingResponseCleanups.current.delete(cancelOnUnmount);
+            fn();
+          };
+
+          const cancelOnUnmount = () => {
+            settle(() => reject(new Error("Turnstile component unmounted")));
+          };
+
+          pendingResponseCleanups.current.add(cancelOnUnmount);
+
+          const checkLoaded = () => {
+            if (settled) return;
+
             if (widgetSolved.current && window.turnstile && widgetId.current) {
               try {
                 const token = window.turnstile.getResponse(widgetId.current);
-                if (timeoutId) clearTimeout(timeoutId);
-
                 if (token) {
-                  return resolve(token);
+                  settle(() => resolve(token));
+                } else {
+                  settle(() => reject(new Error("No response received")));
                 }
-
-                return reject(new Error("No response received"));
               } catch (error) {
-                if (timeoutId) clearTimeout(timeoutId);
                 console.warn("Failed to get response", error);
-                return reject(new Error("Failed to get response"));
+                settle(() => reject(new Error("Failed to get response")));
               }
+              return;
             }
 
-            if (!timeoutId) {
+            if (timeoutId === undefined) {
               timeoutId = setTimeout(() => {
-                if (timeoutId) clearTimeout(timeoutId);
-                reject(new Error("Timeout"));
+                settle(() => reject(new Error("Timeout")));
               }, timeout);
             }
 
-            await new Promise(resolve => setTimeout(resolve, retry));
-            await checkLoaded();
+            retryId = setTimeout(checkLoaded, retry);
           };
 
-          void checkLoaded();
+          checkLoaded();
         });
       },
 
@@ -451,6 +472,19 @@ export const Turnstile = forwardRef<TurnstileInstance | undefined, TurnstileProp
   useEffect(() => {
     setContainerStyle(defaultContainerStyle);
   }, [defaultContainerStyle]);
+
+  // Cancel any pending getResponsePromise() waits when the component unmounts
+  useEffect(() => {
+    isMounted.current = true;
+    const cleanups = pendingResponseCleanups.current;
+    return () => {
+      isMounted.current = false;
+      for (const cancel of cleanups) {
+        cancel();
+      }
+      cleanups.clear();
+    };
+  }, []);
 
   // onLoadScript callback
   useEffect(() => {

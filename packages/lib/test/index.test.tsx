@@ -319,3 +319,123 @@ describe("Offlabel render parameters", () => {
     expect(getRenderParams()["offlabel-show-help"]).toBe(false);
   });
 });
+
+describe("getResponsePromise", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    delete window.turnstile;
+    resetDom();
+  });
+
+  it("stops polling after timeout", async () => {
+    vi.useFakeTimers();
+    const ref = createRef<TurnstileInstance | undefined>();
+    render(<Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />);
+
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    const promise = ref.current!.getResponsePromise(500, 100);
+    const assertion = expect(promise).rejects.toThrow("Timeout");
+
+    await vi.advanceTimersByTimeAsync(500);
+    await assertion;
+
+    expect(vi.getTimerCount()).toBe(0);
+    setTimeoutSpy.mockClear();
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
+  });
+
+  it("stops polling and rejects when the component unmounts", async () => {
+    vi.useFakeTimers();
+    const ref = createRef<TurnstileInstance | undefined>();
+    const { unmount } = render(
+      <Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />
+    );
+
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    const promise = ref.current!.getResponsePromise(30000, 100);
+    const assertion = expect(promise).rejects.toThrow("Turnstile component unmounted");
+
+    await vi.advanceTimersByTimeAsync(250);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+    unmount();
+    await assertion;
+
+    expect(vi.getTimerCount()).toBe(0);
+    setTimeoutSpy.mockClear();
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects immediately without scheduling timers if called after unmount", async () => {
+    vi.useFakeTimers();
+    const ref = createRef<TurnstileInstance | undefined>();
+    const { unmount } = render(
+      <Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />
+    );
+    const instance = ref.current!;
+
+    unmount();
+
+    await expect(instance.getResponsePromise(500, 100)).rejects.toThrow(
+      "Turnstile component unmounted"
+    );
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("resolves with the token once the widget solves and clears all timers", async () => {
+    let solveCallback: ((token: string) => void) | undefined;
+    const renderMock = vi.fn((_container: unknown, params: RenderParameters) => {
+      solveCallback = params.callback;
+      return "widget-1";
+    });
+    const script = document.createElement("script");
+    script.id = DEFAULT_SCRIPT_ID;
+    document.head.appendChild(script);
+    window.turnstile = {
+      render: renderMock,
+      remove: vi.fn(),
+      getResponse: vi.fn(() => "solved-token")
+    } as unknown as Window["turnstile"];
+
+    const ref = createRef<TurnstileInstance | undefined>();
+    render(<Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />);
+    await waitFor(() => expect(renderMock).toHaveBeenCalled());
+
+    vi.useFakeTimers();
+    const promise = ref.current!.getResponsePromise(5000, 100);
+
+    await vi.advanceTimersByTimeAsync(150);
+    solveCallback?.("solved-token");
+    await vi.advanceTimersByTimeAsync(100);
+
+    await expect(promise).resolves.toBe("solved-token");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("handles multiple concurrent waits independently and cancels remaining ones on unmount", async () => {
+    vi.useFakeTimers();
+    const ref = createRef<TurnstileInstance | undefined>();
+    const { unmount } = render(
+      <Turnstile ref={ref} injectScript={false} siteKey={DEMO_SITEKEY.pass} />
+    );
+
+    const shortWait = ref.current!.getResponsePromise(300, 100);
+    const longWait = ref.current!.getResponsePromise(5000, 100);
+    const shortAssertion = expect(shortWait).rejects.toThrow("Timeout");
+    const longAssertion = expect(longWait).rejects.toThrow("Turnstile component unmounted");
+
+    await vi.advanceTimersByTimeAsync(300);
+    await shortAssertion;
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+    unmount();
+    await longAssertion;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
