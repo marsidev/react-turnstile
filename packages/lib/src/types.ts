@@ -34,7 +34,7 @@ export interface TurnstileInstance extends Omit<Turnstile.Turnstile, "ready"> {
   /**
    *  Gets the response of a Turnstile widget as a promise, it waits until the widget is rendered and solved.
    * @param timeout - Optional. Timeout in milliseconds. Default to 30000.
-   * @param retry - Optional. Retry interval in milliseconds. Default to 250.
+   * @param retry - Optional. Retry interval in milliseconds. Default to 100.
    * @returns A promise that resolves with the token response.
    */
   getResponsePromise: (
