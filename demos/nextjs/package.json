@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@marsidev/react-turnstile": "workspace:*",
-    "@radix-ui/react-select": "2.4.2",
+    "@radix-ui/react-select": "2.4.3",
     "class-variance-authority": "0.7.1",
     "classnames": "2.5.1",
     "jotai": "3.1.0",
