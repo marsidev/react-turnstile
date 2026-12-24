@@ -38,7 +38,7 @@
     "nano-staged": "1.0.2",
     "oxfmt": "0.81.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint-tsgolint": "7.1.2000",
     "playwright": "1.65.2",
     "simple-git-hooks": "2.14.0",
     "yaml": "2.9.1"
