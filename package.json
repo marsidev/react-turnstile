@@ -28,10 +28,10 @@
   "devDependencies": {
     "@antfu/utils": "9.3.0",
     "@changesets/changelog-github": "1.0.1",
-    "@changesets/cli": "3.1.0",
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@changesets/cli": "3.2.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "concurrently": "10.1.0",
@@ -39,7 +39,7 @@
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "simple-git-hooks": "2.14.0",
     "yaml": "2.9.1"
   },
