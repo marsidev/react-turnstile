@@ -20,7 +20,7 @@
     <a href="https://github.com/marsidev/react-turnstile/stargazers">
       <img src="https://img.shields.io/github/stars/marsidev/react-turnstile?style=flat-square&color=f58d1a" alt="GitHub stars" />
     </a>
-    <a href="./LICENSE">
+    <a href="https://github.com/marsidev/react-turnstile/blob/main/LICENSE">
       <img src="https://img.shields.io/npm/l/%40marsidev%2Freact-turnstile?style=flat-square&color=f58d1a" alt="MIT license" />
     </a>
   </p>
@@ -108,18 +108,22 @@ import type { TurnstileServerValidationResponse } from '@marsidev/react-turnstil
 const verifyEndpoint = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 async function verifyTurnstile(token: string, expectedAction: string, allowedHostname: string) {
-  const res = await fetch(verifyEndpoint, {
-    method: 'POST',
-    body: new URLSearchParams({
-      secret: process.env.TURNSTILE_SECRET_KEY!,
-      response: token,
-    }),
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!res.ok) return false
+  try {
+    const res = await fetch(verifyEndpoint, {
+      method: 'POST',
+      body: new URLSearchParams({
+        secret: process.env.TURNSTILE_SECRET_KEY!,
+        response: token,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) return false
 
-  const data = (await res.json()) as TurnstileServerValidationResponse
-  return data.success && data.action === expectedAction && data.hostname === allowedHostname
+    const data = (await res.json()) as TurnstileServerValidationResponse
+    return data.success && data.action === expectedAction && data.hostname === allowedHostname
+  } catch {
+    return false
+  }
 }
 ```
 
@@ -131,9 +135,9 @@ See the full [server validation guide](https://docs.page/marsidev/react-turnstil
 | --- | --- | --- | --- |
 | Privacy-first (no Google cookies) | Yes | Yes | No |
 | Zero runtime dependencies | Yes | Yes | No |
-| React 17 / 18 / 19 + StrictMode safe | Yes | Manual cleanup | Peer dep lags |
-| SSR, Next.js & TanStack Start (`'use client'`) | Built-in | Manual guard | Manual guard |
-| Single shared script across widgets | Automatic | Manual singleton | Manual |
+| Modern hooks & React 17 / 18 / 19 StrictMode | Yes | Manual cleanup | Class component (no built-in types) |
+| SSR, Next.js & TanStack Start (`'use client'`) | Built-in | Manual guard | No `'use client'` |
+| Single shared script across widgets | Automatic | Manual singleton | Automatic (via `react-async-script`) |
 | Typed imperative ref + `getResponsePromise()` | Built-in | Manual `window.turnstile` | Partial |
 | npm OIDC provenance attestations | Yes | N/A | No |
 
@@ -178,7 +182,7 @@ For reference, the project structure is as follows:
 
 If you find this library useful, consider starring the repository or buying me a coffee:
 
-<a href='https://ko-fi.com/K3K1D5PRI' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+<a href='https://ko-fi.com/marsidev' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
 ## Contributors
 

@@ -7,7 +7,7 @@ Only the latest minor release of `@marsidev/react-turnstile` receives security f
 | Version | Supported |
 | ------- | --------- |
 | 1.x (latest) | Yes |
-| < 1.x | No |
+| Older 1.x & < 1.0 | No |
 
 ## Reporting a Vulnerability
 

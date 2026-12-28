@@ -9,7 +9,7 @@ The widget only produces a token; your server decides whether to trust it. Valid
 First, define a shared server-side helper that validates the token with Cloudflare's Siteverify API:
 
 ```ts
-// server/turnstile.ts
+// server/turnstile.ts (or src/server/turnstile.ts in TanStack Start)
 import type { TurnstileServerValidationResponse } from "@marsidev/react-turnstile";
 
 const verifyEndpoint = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -136,7 +136,22 @@ Then call `verifyTurnstile` inside the handler for the protected action:
     }
 
     export const loginFn = createServerFn({ method: "POST" })
-      .inputValidator((input: LoginInput) => input)
+      .validator((input: LoginInput): LoginInput => {
+        if (
+          typeof input !== "object" ||
+          input === null ||
+          typeof input.username !== "string" ||
+          typeof input.password !== "string" ||
+          typeof input.token !== "string"
+        ) {
+          throw new Error("Invalid input");
+        }
+        return {
+          username: input.username,
+          password: input.password,
+          token: input.token,
+        };
+      })
       .handler(async ({ data }) => {
         if (!(await verifyTurnstile(data.token, "login"))) {
           throw new Error("Turnstile verification failed");
@@ -169,6 +184,9 @@ Then call `verifyTurnstile` inside the handler for the protected action:
               token: String(formData.get("cf-turnstile-response") ?? ""),
             },
           });
+          // logged in
+        } catch {
+          // Handle verification or login failure (e.g. show an error message).
         } finally {
           // Tokens are single-use: get a fresh one before the next attempt.
           turnstileRef.current?.reset();

@@ -92,6 +92,20 @@ function normalizeMdx(raw: string): string {
       .join("\n");
   });
 
+  // Resolve root-relative docs.page links outside fenced code blocks so links
+  // in /llms-full.txt don't point to 404s on turnstile.marsidev.com.
+  text = text
+    .split(/(```[\s\S]*?```)/g)
+    .map((segment, index) =>
+      index % 2 === 1
+        ? segment
+        : segment.replace(
+            /(?<!!)\[([^\]]+)\]\((\/[^)\s]+)\)/g,
+            (_match, label: string, path: string) => `[${label}](${docUrl(path)})`
+          )
+    )
+    .join("");
+
   return text.replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -150,7 +164,9 @@ export const llmsFullTxtBody = (() => {
 
   for (const entry of docEntries) {
     const raw = docsBySlug.get(docSlug(entry.path));
-    if (!raw) continue;
+    if (!raw) {
+      throw new Error(`Missing docs MDX file for sidebar path: ${entry.path}`);
+    }
     sections.push("", "---", "", `<!-- Source: ${docUrl(entry.path)} -->`, "", normalizeMdx(raw));
   }
 

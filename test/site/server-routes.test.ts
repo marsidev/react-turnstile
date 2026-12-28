@@ -38,6 +38,9 @@ test("every page declares its own canonical url", async ({ request }) => {
   for (const [path, canonical] of pages) {
     const html = await (await request.get(path)).text();
     expect(html).toMatch(new RegExp(`<link[^>]*rel="canonical"[^>]*href="${canonical}"`));
+    expect(html).toMatch(
+      /<link[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href="\/llms\.txt"/
+    );
     expect(html).toContain(`content="${SITE_URL}/og.png"`);
   }
 });
@@ -75,6 +78,11 @@ test("llms-full.txt bundles normalized docs without raw MDX tags or template pla
   expect(body).toContain("**Next.js App Router:**");
   expect(body).toContain("**TanStack Start:**");
   expect(body).toContain("createServerFn");
+  expect(body).toContain(".validator(");
+  expect(body).not.toContain(".inputValidator(");
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/props#render-options");
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/use-ref-methods");
+  expect(body).not.toMatch(/\]\(\/(?:props|use-ref-methods|validating-a-token|get-widget-token)/);
   expect(body).toContain("1x00000000000000000000AA");
   expect(body).not.toContain("{{ siteKey }}");
   expect(body).not.toContain("<Tabs");
