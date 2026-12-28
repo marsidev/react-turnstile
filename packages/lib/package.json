@@ -2,20 +2,36 @@
   "name": "@marsidev/react-turnstile",
   "version": "1.7.0",
   "private": false,
-  "description": "Cloudflare Turnstile integration for React.",
+  "description": "Cloudflare Turnstile integration for React. Zero dependencies, TypeScript, SSR, and React 17/18/19 ready.",
   "keywords": [
+    "anti-bot",
+    "bot-protection",
+    "captcha",
     "cloudflare",
     "cloudflare-turnstile",
+    "nextjs",
     "react",
-    "turnstile"
+    "react-component",
+    "react-router",
+    "recaptcha",
+    "security",
+    "ssr",
+    "tanstack-start",
+    "turnstile",
+    "typescript",
+    "widget"
   ],
-  "homepage": "https://github.com/marsidev/react-turnstile",
+  "homepage": "https://turnstile.marsidev.com",
   "bugs": "https://github.com/marsidev/react-turnstile/issues",
   "license": "MIT",
   "author": "Luis Marsiglia <marsiglia.business@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/marsidev/react-turnstile.git"
+  },
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/marsidev"
   },
   "files": [
     "dist"

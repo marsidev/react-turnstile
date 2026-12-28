@@ -1,6 +1,6 @@
 {
   "name": "React Turnstile Docs",
-  "description": "React Turnstile is an unofficial integration of Cloudflare Turnstile for React.",
+  "description": "Zero-dependency Cloudflare Turnstile component for React, Next.js, TanStack Start, and SSR frameworks with TypeScript and imperative ref API.",
   "theme": "#f69b41",
   "sidebar": [
     ["Getting started", "/"],

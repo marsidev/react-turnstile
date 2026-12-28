@@ -38,6 +38,9 @@ test("every page declares its own canonical url", async ({ request }) => {
   for (const [path, canonical] of pages) {
     const html = await (await request.get(path)).text();
     expect(html).toMatch(new RegExp(`<link[^>]*rel="canonical"[^>]*href="${canonical}"`));
+    expect(html).toMatch(
+      /<link[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href="\/llms\.txt"/
+    );
     expect(html).toContain(`content="${SITE_URL}/og.png"`);
   }
 });
@@ -47,6 +50,44 @@ test("the old playground path still resolves to the home page", async ({ request
 
   expect(response.status()).toBe(200);
   expect(new URL(response.url()).pathname).toBe("/");
+});
+
+test("llms.txt exposes a markdown index of docs and playground links", async ({ request }) => {
+  const response = await request.get("/llms.txt");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/markdown");
+
+  const body = await response.text();
+  expect(body).toContain("# React Turnstile (@marsidev/react-turnstile)");
+  expect(body).toContain(`${SITE_URL}/llms-full.txt`);
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/validating-a-token");
+});
+
+test("llms-full.txt bundles normalized docs without raw MDX tags or template placeholders", async ({
+  request
+}) => {
+  const response = await request.get("/llms-full.txt");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/markdown");
+
+  const body = await response.text();
+  expect(body).toContain("# Getting started");
+  expect(body).toContain("# Validating a token");
+  expect(body).toContain("**Next.js App Router:**");
+  expect(body).toContain("**TanStack Start:**");
+  expect(body).toContain("createServerFn");
+  expect(body).toContain(".validator(");
+  expect(body).not.toContain(".inputValidator(");
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/props#render-options");
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/use-ref-methods");
+  expect(body).not.toMatch(/\]\(\/(?:props|use-ref-methods|validating-a-token|get-widget-token)/);
+  expect(body).toContain("1x00000000000000000000AA");
+  expect(body).not.toContain("{{ siteKey }}");
+  expect(body).not.toContain("<Tabs");
+  expect(body).not.toContain("<TabItem");
+  expect(body).not.toContain("<Info>");
 });
 
 test.describe("/api/verify", () => {

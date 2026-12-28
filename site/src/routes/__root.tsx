@@ -30,6 +30,7 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "32x32" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "alternate", type: "text/markdown", href: "/llms.txt", title: "LLM documentation" },
       // Every page renders the widget; warming the connection saves a round trip.
       { rel: "preconnect", href: "https://challenges.cloudflare.com" }
     ],
