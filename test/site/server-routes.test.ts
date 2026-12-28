@@ -49,6 +49,39 @@ test("the old playground path still resolves to the home page", async ({ request
   expect(new URL(response.url()).pathname).toBe("/");
 });
 
+test("llms.txt exposes a markdown index of docs and playground links", async ({ request }) => {
+  const response = await request.get("/llms.txt");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/markdown");
+
+  const body = await response.text();
+  expect(body).toContain("# React Turnstile (@marsidev/react-turnstile)");
+  expect(body).toContain(`${SITE_URL}/llms-full.txt`);
+  expect(body).toContain("https://docs.page/marsidev/react-turnstile/validating-a-token");
+});
+
+test("llms-full.txt bundles normalized docs without raw MDX tags or template placeholders", async ({
+  request
+}) => {
+  const response = await request.get("/llms-full.txt");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/markdown");
+
+  const body = await response.text();
+  expect(body).toContain("# Getting started");
+  expect(body).toContain("# Validating a token");
+  expect(body).toContain("**Next.js App Router:**");
+  expect(body).toContain("**TanStack Start:**");
+  expect(body).toContain("createServerFn");
+  expect(body).toContain("1x00000000000000000000AA");
+  expect(body).not.toContain("{{ siteKey }}");
+  expect(body).not.toContain("<Tabs");
+  expect(body).not.toContain("<TabItem");
+  expect(body).not.toContain("<Info>");
+});
+
 test.describe("/api/verify", () => {
   test("verifies a token with one of Cloudflare's testing secrets", async ({ request }) => {
     const response = await request.post("/api/verify", {
