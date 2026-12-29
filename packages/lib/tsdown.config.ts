@@ -1,18 +1,29 @@
 import { defineConfig } from "tsdown";
 
-export default defineConfig({
-  entry: ["src/index.ts"],
+const shared = {
   outDir: "dist",
-  format: ["esm"],
+  format: ["esm"] as ["esm"],
   dts: true,
-  clean: true,
   minify: true,
   treeshake: true,
-  banner: {
-    js: "'use client';"
-  },
   outExtensions: () => ({
     js: ".js",
     dts: ".d.ts"
   })
-});
+};
+
+export default defineConfig([
+  {
+    ...shared,
+    entry: ["src/index.ts"],
+    clean: true,
+    banner: {
+      js: "'use client';"
+    }
+  },
+  {
+    ...shared,
+    entry: ["src/server.ts"],
+    clean: false
+  }
+]);

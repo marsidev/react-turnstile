@@ -6,51 +6,32 @@ title: React Turnstile - Validating a token
 
 The widget only produces a token; your server decides whether to trust it. Validate the token with Cloudflare's Siteverify API **inside the handler of the action it protects** (login, signup, contact form...). Don't validate it in a separate endpoint and let the browser decide what to do next: a bot can skip that endpoint and call the protected one directly.
 
-First, define a shared server-side helper that validates the token with Cloudflare's Siteverify API:
+Import `verifyTurnstileToken` from `@marsidev/react-turnstile/server` (a separate server-only, zero-dependency entrypoint with no `'use client'` directive that runs in Node, Cloudflare Workers, Bun, and Deno). It validates token format, enforces a 10-second timeout, refuses redirects, fails closed on network or HTTP errors, and checks `allowedHostnames`, `expectedAction`, `expectedCdata`, and `maxAgeSeconds` when supplied:
 
 ```ts
 // server/turnstile.ts (or src/server/turnstile.ts in TanStack Start)
-import type { TurnstileServerValidationResponse } from "@marsidev/react-turnstile";
-
-const verifyEndpoint = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+import { verifyTurnstileToken } from "@marsidev/react-turnstile/server";
 
 // Frontend hostnames this deployment serves, e.g. "example.com,www.example.com".
 // Don't include `localhost` in production.
-const allowedHostnames = new Set(
-  (process.env.TURNSTILE_HOSTNAMES ?? "")
-    .split(",")
-    .map((hostname) => hostname.trim())
-    .filter(Boolean),
-);
+const allowedHostnames = (process.env.TURNSTILE_HOSTNAMES ?? "")
+  .split(",")
+  .map((hostname) => hostname.trim())
+  .filter(Boolean);
 
 export async function verifyTurnstile(token: unknown, expectedAction: string) {
-  if (typeof token !== "string" || token.length === 0 || token.length > 2048) {
-    return false;
-  }
+  const result = await verifyTurnstileToken({
+    secretKey: process.env.TURNSTILE_SECRET_KEY ?? "",
+    token,
+    expectedAction,
+    allowedHostnames,
+  });
 
-  try {
-    const res = await fetch(verifyEndpoint, {
-      method: "POST",
-      body: new URLSearchParams({
-        secret: process.env.TURNSTILE_SECRET_KEY!,
-        response: token,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return false;
-
-    const data = (await res.json()) as TurnstileServerValidationResponse;
-    return (
-      data.success &&
-      data.action === expectedAction &&
-      allowedHostnames.has(data.hostname ?? "")
-    );
-  } catch {
-    // Network error, timeout or a non-JSON response: fail closed.
-    return false;
-  }
+  return result.ok;
 }
 ```
+
+Prefer calling Cloudflare's Siteverify endpoint directly without importing a helper? Send a `POST` to `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `URLSearchParams({ secret, response: token })`, `AbortSignal.timeout(10_000)`, and `redirect: "manual"`, type the JSON with `TurnstileServerValidationResponse`, and check `res.ok`, `data.success === true`, `data.action`, and `data.hostname` inside a `try / catch`.
 
 Then call `verifyTurnstile` inside the handler for the protected action:
 
@@ -220,7 +201,7 @@ Keep the secret key on the server (here in the `TURNSTILE_SECRET_KEY` environmen
 
 Siteverify also accepts the visitor's IP as an optional `remoteip` parameter. Only send it when your platform gives you an IP clients can't forge, such as `CF-Connecting-IP` when all traffic goes through Cloudflare. Never send the first value of `X-Forwarded-For`, which the client can set to anything.
 
-For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, send Siteverify requests to `https://challenges.cloudflare-cn.com/turnstile/v0/siteverify` from a backend with a Mainland China source IP address. Cross-border token validation from outside Mainland China is not supported.
+For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, pass `region: "china"` to `verifyTurnstileToken` (or send Siteverify requests to `https://challenges.cloudflare-cn.com/turnstile/v0/siteverify`) from a backend with a Mainland China source IP address. Cross-border token validation from outside Mainland China is not supported.
 
 <Info>
   Check out [Cloudflare official docs](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) for more info about server side validation.

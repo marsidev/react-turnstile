@@ -127,7 +127,7 @@ export const llmsTxtBody = (() => {
   const lines = [
     "# React Turnstile (@marsidev/react-turnstile)",
     "",
-    `> Zero-dependency Cloudflare Turnstile component for React 17, 18, and 19 (v${__LIB_VERSION__}). ESM-only with a \`'use client'\` banner for Next.js, TanStack Start, and SSR frameworks, full TypeScript types, automatic shared script loading, and an imperative ref API.`,
+    `> Zero-dependency Cloudflare Turnstile component for React 17, 18, and 19 (v${__LIB_VERSION__}). ESM-only with a \`'use client'\` client entry for Next.js, TanStack Start, and SSR frameworks, a server-only \`@marsidev/react-turnstile/server\` \`verifyTurnstileToken\` helper, full TypeScript types, automatic shared script loading, and an imperative ref API.`,
     "",
     "Install: `npm i @marsidev/react-turnstile`",
     "",
