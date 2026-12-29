@@ -3,7 +3,7 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { Button } from "@cloudflare/kumo/components/button";
 import { Input } from "@cloudflare/kumo/components/input";
 import { Link } from "@cloudflare/kumo/components/link";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { InlineCode } from "~/components/inline-code";
 import { Options } from "~/components/options";
@@ -256,13 +256,14 @@ function Playground() {
               <h2 className="text-kumo-strong text-lg font-semibold">Configure</h2>
               <p className="text-kumo-subtle text-xs">
                 Every option here is a{" "}
-                <Link
-                  href="https://docs.page/marsidev/react-turnstile/props#render-options"
-                  rel="noreferrer"
-                  target="_blank"
+                <RouterLink
+                  className="text-kumo-link underline underline-offset-4"
+                  hash="render-options"
+                  params={{ slug: "props" }}
+                  to="/docs/$slug"
                 >
                   render option
-                </Link>
+                </RouterLink>
                 ; the site keys are{" "}
                 <Link
                   href="https://developers.cloudflare.com/turnstile/troubleshooting/testing/"

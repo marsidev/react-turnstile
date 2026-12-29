@@ -14,3 +14,12 @@ export async function copyToClipboard(text: string) {
     return false;
   }
 }
+
+export function splitInternalHref(href: string): { to: string; hash?: string } {
+  const hashIndex = href.indexOf("#");
+  if (hashIndex === -1) return { to: href };
+  return {
+    to: href.slice(0, hashIndex),
+    hash: href.slice(hashIndex + 1)
+  };
+}

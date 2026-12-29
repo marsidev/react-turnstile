@@ -4,7 +4,7 @@ This file provides guidance for AI coding agents working with code in this repos
 
 ## What this is
 
-`@marsidev/react-turnstile` — a React wrapper for Cloudflare Turnstile. It's a pnpm monorepo: the published library lives in `packages/lib`, with a Next.js demo (`demos/nextjs`) used for the live preview and Playwright E2E tests.
+`@marsidev/react-turnstile` — a React wrapper for Cloudflare Turnstile. It's a pnpm monorepo: the published library lives in `packages/lib`, the public docs and interactive playground live in `site/` (`turnstile.marsidev.com`, compiling root `docs/*.mdx` + `docs.json` at build time), and `demos/nextjs` drives the Next.js Playwright E2E suite.
 
 The package manager is **pnpm 11 via corepack** (pinned by the `packageManager` field). Node is pinned to 24 (`.node-version`).
 
@@ -13,6 +13,7 @@ The package manager is **pnpm 11 via corepack** (pinned by the `packageManager` 
 Run from the repo root:
 
 - `pnpm dev` — watch-build the library + run the demo (HMR)
+- `pnpm site:dev` - watch-build the library + run the docs/playground site (`site/`) on port 3444
 - `pnpm lib:build` — build the library (tsdown → ESM)
 - `pnpm check` — `lint:check` + `format:check` + `typecheck` (what CI runs)
 - `pnpm fix` — auto-fix lint (`oxlint --fix`) + format (`oxfmt`)
@@ -28,8 +29,9 @@ E2E runs two Playwright projects, each with its own locally served app:
 - `nextjs` (`test/e2e/`) drives `demos/nextjs` and proves library behaviour across the
   public API, including App Router compatibility. Filter with `--project=nextjs`.
 - `site` (`test/site/`) drives the built site through `vite preview`, so it runs in
-  workerd like production: SSR and hydration, the playground, and the server routes
-  (`/api/verify`, `/sitemap.xml`, `/robots.txt`). Filter with `--project=site`.
+  workerd like production: SSR and hydration, the playground, the docs (`/docs`, `/docs/:slug`,
+  `/docs/:slug.md`), and the server routes (`/api/verify`, `/sitemap.xml`, `/robots.txt`,
+  `/llms.txt`, `/llms-full.txt`). Filter with `--project=site`.
 
 Keep them apart: library behaviour belongs in the `nextjs` suite, anything site-specific
 in the `site` suite. Both boot from the checkout, never from a deployment.

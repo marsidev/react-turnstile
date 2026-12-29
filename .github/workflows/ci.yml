@@ -6,9 +6,7 @@ on:
       - main
 
     paths-ignore:
-      - "docs/**"
       - "**.md"
-      - "**.mdx"
 
   # No paths-ignore here: check/e2e-test/integration-test are required status
   # checks, and a path-filtered workflow never reports them - a docs-only PR

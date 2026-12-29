@@ -1,12 +1,14 @@
 ---
 title: React Turnstile - Getting started
+description: Install and configure @marsidev/react-turnstile in React 17/18/19, Next.js, TanStack Start, and SSR apps with built-in server token validation.
 ---
 
 # Getting started
 
-1. [Follow these steps](https://developers.cloudflare.com/turnstile/get-started/) to obtain a free site key and secret key from Cloudflare.
+`@marsidev/react-turnstile` is a zero-dependency React wrapper for Cloudflare Turnstile with TypeScript types, automatic shared script loading, an imperative ref API, and a server-only token validation helper.
 
-2. Install `@marsidev/react-turnstile` into your React project.
+1. [Follow Cloudflare's setup guide](https://developers.cloudflare.com/turnstile/get-started/) to obtain a free site key and secret key.
+2. Install `@marsidev/react-turnstile` in your React project:
 
 <Tabs
   values={[
@@ -34,3 +36,46 @@ title: React Turnstile - Getting started
     ```
   </TabItem>
 </Tabs>
+
+## Quick start
+
+Render `<Turnstile />` inside your form (it injects a hidden `cf-turnstile-response` input automatically):
+
+```tsx
+"use client";
+import { Turnstile } from "@marsidev/react-turnstile";
+
+export default function ContactForm() {
+  return (
+    <form method="POST" action="/api/contact">
+      <input type="email" name="email" required />
+      <Turnstile siteKey="{{ siteKey }}" options={{ action: "contact" }} />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+Then validate the submitted token on your server inside the protected handler using `@marsidev/react-turnstile/server`:
+
+```ts
+import { verifyTurnstileToken } from "@marsidev/react-turnstile/server";
+
+const result = await verifyTurnstileToken({
+  secretKey: process.env.TURNSTILE_SECRET_KEY ?? "",
+  token,
+  expectedAction: "contact",
+  allowedHostnames: ["example.com"]
+});
+
+if (!result.ok) {
+  return Response.json({ success: false }, { status: 403 });
+}
+```
+
+## Where to go next
+
+- Read the [Props reference](/props) for widget render options, callbacks, and `scriptOptions`.
+- Follow the [Validating a token](/validating-a-token) guide for complete Next.js App Router and TanStack Start examples.
+- Explore [useRef methods](/use-ref-methods) for imperative control (`reset()`, `execute()`, `getResponsePromise()`).
+- Follow [Form submission retry logic](/form-submission-retry-logic) to handle single-use tokens cleanly on retries.

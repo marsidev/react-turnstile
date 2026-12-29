@@ -10,18 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DocsDotmdRouteImport } from './routes/docs[.]md'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiVerifyRouteImport } from './routes/api/verify'
+import { Route as DocsIndexRouteImport } from './routes/docs/index'
+import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as ExamplesMultipleWidgetsRouteImport } from './routes/examples/multiple-widgets'
 import { Route as ExamplesScriptLoadingRouteImport } from './routes/examples/script-loading'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsDotmdRoute = DocsDotmdRouteImport.update({
+  id: '/docs.md',
+  path: '/docs.md',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
@@ -54,6 +62,16 @@ const ApiVerifyRoute = ApiVerifyRouteImport.update({
   path: '/api/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSlugRoute = DocsSlugRouteImport.update({
+  id: '/docs/$slug',
+  path: '/docs/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamplesMultipleWidgetsRoute = ExamplesMultipleWidgetsRouteImport.update({
   id: '/examples/multiple-widgets',
   path: '/examples/multiple-widgets',
@@ -67,84 +85,105 @@ const ExamplesScriptLoadingRoute = ExamplesScriptLoadingRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/docs.md': typeof DocsDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/playground': typeof PlaygroundRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/examples/multiple-widgets': typeof ExamplesMultipleWidgetsRoute
   '/examples/script-loading': typeof ExamplesScriptLoadingRoute
+  '/docs/': typeof DocsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/docs.md': typeof DocsDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/playground': typeof PlaygroundRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/examples/multiple-widgets': typeof ExamplesMultipleWidgetsRoute
   '/examples/script-loading': typeof ExamplesScriptLoadingRoute
+  '/docs': typeof DocsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/docs.md': typeof DocsDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/playground': typeof PlaygroundRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/examples/multiple-widgets': typeof ExamplesMultipleWidgetsRoute
   '/examples/script-loading': typeof ExamplesScriptLoadingRoute
+  '/docs/': typeof DocsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/docs.md'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/playground'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/api/verify'
+    | '/docs/$slug'
     | '/examples/multiple-widgets'
     | '/examples/script-loading'
+    | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/docs.md'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/playground'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/api/verify'
+    | '/docs/$slug'
     | '/examples/multiple-widgets'
     | '/examples/script-loading'
+    | '/docs'
   id:
     | '__root__'
     | '/'
+    | '/docs.md'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/playground'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/api/verify'
+    | '/docs/$slug'
     | '/examples/multiple-widgets'
     | '/examples/script-loading'
+    | '/docs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DocsDotmdRoute: typeof DocsDotmdRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   PlaygroundRoute: typeof PlaygroundRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiVerifyRoute: typeof ApiVerifyRoute
+  DocsSlugRoute: typeof DocsSlugRoute
   ExamplesMultipleWidgetsRoute: typeof ExamplesMultipleWidgetsRoute
   ExamplesScriptLoadingRoute: typeof ExamplesScriptLoadingRoute
+  DocsIndexRoute: typeof DocsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs.md': {
+      id: '/docs.md'
+      path: '/docs.md'
+      fullPath: '/docs.md'
+      preLoaderRoute: typeof DocsDotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms-full.txt': {
@@ -198,6 +244,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/$slug': {
+      id: '/docs/$slug'
+      path: '/docs/$slug'
+      fullPath: '/docs/$slug'
+      preLoaderRoute: typeof DocsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/examples/multiple-widgets': {
       id: '/examples/multiple-widgets'
       path: '/examples/multiple-widgets'
@@ -217,14 +277,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DocsDotmdRoute: DocsDotmdRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   PlaygroundRoute: PlaygroundRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiVerifyRoute: ApiVerifyRoute,
+  DocsSlugRoute: DocsSlugRoute,
   ExamplesMultipleWidgetsRoute: ExamplesMultipleWidgetsRoute,
   ExamplesScriptLoadingRoute: ExamplesScriptLoadingRoute,
+  DocsIndexRoute: DocsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

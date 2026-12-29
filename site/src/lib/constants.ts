@@ -88,16 +88,61 @@ export const refreshExpiredOptions = [
   { label: "Never", value: "never" }
 ] as const;
 
-export const navGroups = [
+export const REPO_URL = "https://github.com/marsidev/react-turnstile";
+export const NPM_URL = "https://www.npmjs.com/package/@marsidev/react-turnstile";
+
+export function githubEditUrl(sourceFile: string): string {
+  return `${REPO_URL}/edit/main/${sourceFile}`;
+}
+
+export interface SiteNavPage {
+  title: string;
+  href: string;
+  description: string;
+  keywords: string;
+  /** Doc slugs that should show a contextual "Open live" callout to this page. */
+  relatedDocSlugs?: readonly string[];
+}
+
+export interface SiteNavGroup {
+  title: string | null;
+  pages: readonly SiteNavPage[];
+}
+
+export const navGroups: readonly SiteNavGroup[] = [
   {
     title: null,
-    pages: [{ title: "Playground", href: "/" }]
+    pages: [
+      {
+        title: "Playground",
+        href: "/",
+        description:
+          "Configure theme, size, execution, appearance, and site keys live, test imperative methods, and validate tokens.",
+        keywords:
+          "interactive playground configure widget theme size execution appearance refreshExpired reset execute render remove getResponse getResponsePromise token siteverify",
+        relatedDocSlugs: ["props", "use-ref-methods"]
+      }
+    ]
   },
   {
-    title: "Examples",
+    title: "Live demos",
     pages: [
-      { title: "Multiple widgets", href: "/examples/multiple-widgets" },
-      { title: "Script loading", href: "/examples/script-loading" }
+      {
+        title: "Multiple widgets",
+        href: "/examples/multiple-widgets",
+        description:
+          "Mount multiple Turnstile widgets on one page while sharing a single Cloudflare script tag.",
+        keywords: "multiple widgets live demo single script tag id shared api.js",
+        relatedDocSlugs: ["multiple-widgets"]
+      },
+      {
+        title: "Script loading",
+        href: "/examples/script-loading",
+        description: "Test injectScript={false}, custom scriptOptions, and CSP nonces live.",
+        keywords:
+          "script loading live demo manual injection injectScript false scriptOptions nonce csp",
+        relatedDocSlugs: ["manual-script-injection"]
+      }
     ]
   }
 ];
