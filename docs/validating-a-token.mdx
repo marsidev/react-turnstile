@@ -1,5 +1,6 @@
 ---
 title: React Turnstile - Validating a token
+description: Verify Cloudflare Turnstile tokens server-side with @marsidev/react-turnstile/server in Next.js App Router, TanStack Start, Node, and Cloudflare Workers.
 ---
 
 # Validating a token
@@ -202,6 +203,36 @@ Keep the secret key on the server (here in the `TURNSTILE_SECRET_KEY` environmen
 Siteverify also accepts the visitor's IP as an optional `remoteip` parameter. Only send it when your platform gives you an IP clients can't forge, such as `CF-Connecting-IP` when all traffic goes through Cloudflare. Never send the first value of `X-Forwarded-For`, which the client can set to anything.
 
 For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, pass `region: "china"` to `verifyTurnstileToken` (or send Siteverify requests to `https://challenges.cloudflare-cn.com/turnstile/v0/siteverify`) from a backend with a Mainland China source IP address. Cross-border token validation from outside Mainland China is not supported.
+
+## `verifyTurnstileToken` API reference
+
+Import `verifyTurnstileToken` from `@marsidev/react-turnstile/server`. It accepts an options object and always returns a discriminated union (`VerifyTurnstileResult`) without throwing on network, timeout, or upstream errors.
+
+### Options
+
+| **Option**         | **Type**                              | **Default**        | **Description**                                                                                                                                                       |
+| ------------------ | ------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretKey`        | `string`                              | required           | Your widget's secret key from the Cloudflare dashboard. Never expose it to the browser.                                                                               |
+| `token`            | `unknown`                             | required           | Token submitted by the client (typically `cf-turnstile-response`). Accepts `unknown` so raw request payloads can be passed directly.                                  |
+| `expectedAction`   | `string`                              | `undefined`        | Expected `action` passed to `<Turnstile options={{ action }} />`. Fails closed with `"action-mismatch"` unless `data.action` matches exactly.                         |
+| `expectedCdata`    | `string`                              | `undefined`        | Expected `cData` passed to `<Turnstile options={{ cData }} />`. Fails closed with `"cdata-mismatch"` unless `data.cdata` matches exactly.                             |
+| `allowedHostnames` | `readonly string[] \| ReadonlySet<string>` | `undefined`   | Allowlist of frontend hostnames served by this deployment. Matched case-insensitively by exact hostname (never substring or suffix). An empty list fails closed.      |
+| `remoteIp`         | `string`                              | `undefined`        | Optional visitor IP forwarded as `remoteip`. Only pass a trusted header like `CF-Connecting-IP`; never pass the first value of `X-Forwarded-For`.                     |
+| `idempotencyKey`   | `string`                              | `undefined`        | Optional UUID forwarded as `idempotency_key` so retries after transient errors return the same Siteverify result.                                                     |
+| `maxAgeSeconds`    | `number`                              | `undefined`        | Maximum allowed token age in seconds, checked against Cloudflare's `challenge_ts`. Must be a positive finite number.                                                  |
+| `region`           | `"world" \| "china"`                  | `"world"`          | Region matching `<Turnstile scriptOptions={{ region }} />`. `"china"` targets `challenges.cloudflare-cn.com`.                                                         |
+| `timeoutMs`        | `number`                              | `10000`            | Request timeout in milliseconds (positive finite number up to `2147483647`).                                                                                          |
+| `signal`           | `AbortSignal`                         | `undefined`        | External `AbortSignal` to cancel the Siteverify request.                                                                                                              |
+| `fetch`            | `typeof globalThis.fetch`             | `globalThis.fetch` | Custom `fetch` implementation (useful for testing or custom runtimes).                                                                                                |
+
+### Return value
+
+- **Success:** `{ ok: true, data: TurnstileServerValidationResponse }`
+- **Failure:** `{ ok: false, reason, errorCodes, httpStatus?, data? }` where `reason` is one of:
+  - `"invalid-secret"`, `"invalid-token"`, `"invalid-options"` (failed local validation before calling Cloudflare)
+  - `"siteverify-rejected"` (Cloudflare returned `success: false`; check `errorCodes`)
+  - `"hostname-mismatch"`, `"action-mismatch"`, `"cdata-mismatch"`, `"token-expired"` (Cloudflare accepted the token, but a configured policy check failed)
+  - `"http-error"`, `"invalid-response"`, `"timeout"`, `"aborted"`, `"network-error"` (upstream HTTP or transport failure)
 
 <Info>
   Check out [Cloudflare official docs](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) for more info about server side validation.

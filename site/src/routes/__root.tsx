@@ -1,10 +1,14 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { useState } from "react";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Header } from "~/components/header";
 import { Sidebar } from "~/components/sidebar";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "~/lib/seo";
 import { themeInitScript, ThemeProvider } from "~/lib/theme";
 import appCss from "~/styles/app.css?url";
+
+const LazySearchCommand = lazy(() =>
+  import("~/components/search-command").then(mod => ({ default: mod.SearchCommand }))
+);
 
 export const Route = createRootRoute({
   head: () => ({
@@ -31,16 +35,36 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "alternate", type: "text/markdown", href: "/llms.txt", title: "LLM documentation" },
-      // Every page renders the widget; warming the connection saves a round trip.
+      // Warming the Cloudflare Turnstile origin saves a round trip for the playground & demos.
       { rel: "preconnect", href: "https://challenges.cloudflare.com" }
     ],
     scripts: [{ children: themeInitScript }]
   }),
+  notFoundComponent: RootNotFound,
   component: RootComponent
 });
 
 function RootComponent() {
   const [mobileNavExpanded, setMobileNavExpanded] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+
+  const openSearch = () => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchMounted(true);
+        setSearchOpen(prev => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <RootDocument>
@@ -54,6 +78,7 @@ function RootComponent() {
 
         <Header
           mobileNavExpanded={mobileNavExpanded}
+          onOpenSearch={openSearch}
           onToggleMobileNav={() => setMobileNavExpanded(prev => !prev)}
         />
 
@@ -62,11 +87,43 @@ function RootComponent() {
           onClose={() => setMobileNavExpanded(false)}
         />
 
-        <div className="lg:pl-80" id="content">
+        {searchMounted && (
+          <Suspense fallback={null}>
+            <LazySearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
+          </Suspense>
+        )}
+
+        <div className="lg:pl-72" id="content">
           <Outlet />
         </div>
       </ThemeProvider>
     </RootDocument>
+  );
+}
+
+function RootNotFound() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+      <p className="text-kumo-subtle font-mono text-sm">404</p>
+      <h1 className="text-kumo-strong mt-2 text-2xl font-semibold">Page not found</h1>
+      <p className="text-kumo-subtle mt-2 text-sm">
+        That route does not exist. Jump into the docs or try the interactive playground.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link
+          className="ring-kumo-line hover:bg-kumo-tint text-kumo-strong rounded-md px-3.5 py-2 text-sm font-medium no-underline ring"
+          to="/docs"
+        >
+          Read the docs
+        </Link>
+        <Link
+          className="ring-kumo-line hover:bg-kumo-tint text-kumo-default rounded-md px-3.5 py-2 text-sm font-medium no-underline ring"
+          to="/"
+        >
+          Open playground
+        </Link>
+      </div>
+    </main>
   );
 }
 

@@ -1,14 +1,15 @@
 ---
 title: React Turnstile - Props
+description: Complete reference for Turnstile component props, Cloudflare render options, scriptOptions, onError behavior, and preconnect hints.
 ---
 
-## Props
+# Props
 
 These are the props you can pass to the `Turnstile` component.
 
 | **Prop**              | **Type** | **Description**                                                                                                                                                                                                                                                                                                     |
 | --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `siteKey`             | string   | Your sitekey key, get one from [here](https://developers.cloudflare.com/turnstile/get-started/).                                                                                                                                                                                                                    |
+| `siteKey`             | string   | Your site key, get one from [here](https://developers.cloudflare.com/turnstile/get-started/).                                                                                                                                                                                                                       |
 | `options`             | object   | Widget render parameters. More info [below](/props#render-options).                                                                                                                                                                                                                                                 |
 | `scriptOptions`       | object   | You can customize the injected `script` tag with this prop. It allows you to add `"async"`, `"defer"`, `"nonce"` attributes to the script tag. You can also control whether the injected script will be added to the document body or head with `appendTo` attribute. More info [below](/props#scriptoptions-prop). |
 | `onWidgetLoad`        | function | Callback invoked after a successful render of the widget. The callback is passed the widget ID. It does not trigger when the widget is reset.                                                                                                                                                                       |
@@ -28,7 +29,7 @@ These are the props you can pass to the `Turnstile` component.
   You can pass any valid HTML prop such as `className`, `id`, or `style`, based on the `as` prop.
 </Info>
 
-### `onError` argument
+## `onError` argument
 
 Most failures reach `onError` as a Cloudflare [error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/): a string of digits such as `"400020"` or `"300010"`.
 
@@ -55,7 +56,7 @@ These messages are free-form English text produced by `api.js` and can change be
 
 When `onError` is not provided, invalid render parameters are logged with `console.error` instead.
 
-### Render Options
+## Render Options
 
 | **Option**          | **Type** | **Default**               | **Description**                                                                                                                                                                                                                                                                                                                                       |
 | ------------------- | -------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,10 +78,10 @@ When `onError` is not provided, invalid render parameters are logged with `conso
 | `offlabelShowHelp`  | boolean  | `true`                    | Controls whether an unbranded (Offlabel, Enterprise only) widget displays the help link. Read the [Cloudflare docs](https://developers.cloudflare.com/turnstile/additional-configuration/offlabel/) for more info.                                                                                                                                    |
 
 <Info>
-  Read the [Cloudflare docs](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configurations) to get more info about this options.
+  Read the [Cloudflare docs](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configurations) to get more info about these options.
 </Info>
 
-### `scriptOptions` prop
+## `scriptOptions` prop
 
 | **Option**           | **Type** | **Default**                 | **Description**                                                                                                       |
 | -------------------- | -------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -94,7 +95,7 @@ When `onError` is not provided, invalid render parameters are logged with `conso
 | `crossOrigin`        | string   | `undefined`                 | Custom crossOrigin for the injected script.                                                                           |
 | `region`             | string   | `"world"`                   | Region for the injected Turnstile script endpoint: `"world"` (`challenges.cloudflare.com`) or `"china"` (`challenges.cloudflare-cn.com`) for [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/). Must match the widget's region. This option has no effect if `injectScript` is set to false. |
 
-#### Performance tip: preconnect to Cloudflare
+### Performance tip: preconnect to Cloudflare
 
 Cloudflare [recommends](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/) adding a `preconnect` resource hint so the browser establishes an early connection to the Turnstile servers, speeding up the widget load:
 

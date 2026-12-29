@@ -1,5 +1,6 @@
 ---
 title: React Turnstile - Multiple widgets
+description: Render multiple Turnstile widgets on the same page with unique IDs, individual refs, and a single shared Cloudflare script.
 ---
 
 # Multiple widgets
@@ -48,7 +49,7 @@ export default function Widgets() {
 }
 ```
 
-You even can add multiple widgets while manually injecting the Cloudflare script. The following shows how to do it in Next.js 13:
+You can also add multiple widgets while manually injecting the Cloudflare script. The following shows how to do it in Next.js:
 
 ```tsx
 import { DEFAULT_SCRIPT_ID, SCRIPT_URL, Turnstile } from "@marsidev/react-turnstile";
@@ -66,5 +67,5 @@ export default function Page() {
 ```
 
 <Info>
-  This is not the only way to do it. You can also manually inject the script by using a native `<script />` tag in your HTML entry file or inside an useEffect hook with the `document.body.appendChild` function. The key is to make sure that the script is loaded with the `src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"`.
+  This is not the only way to do it. You can also manually inject the script by using a native `<script />` tag in your HTML entry file or inside a `useEffect` hook with `document.body.appendChild`. The key is to make sure that the script is loaded with `src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"`.
 </Info>

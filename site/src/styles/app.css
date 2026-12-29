@@ -40,24 +40,3 @@ body {
     animation: none;
   }
 }
-
-/* Demo content typography (the old demo used @tailwindcss/typography) */
-.demo-prose h1 {
-  @apply text-kumo-strong mb-6 text-3xl font-semibold;
-}
-
-.demo-prose h2 {
-  @apply text-kumo-strong mt-8 mb-3 text-xl font-semibold;
-}
-
-.demo-prose h3 {
-  @apply text-kumo-strong mt-8 mb-3 text-lg font-semibold;
-}
-
-.demo-prose p {
-  @apply leading-loose;
-}
-
-.demo-prose pre {
-  @apply bg-kumo-tint text-kumo-default ring-kumo-line overflow-x-auto rounded-lg p-4 text-sm ring;
-}

@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { navGroups } from "~/lib/constants";
+import { docPages } from "~/lib/docs-pages";
 import { canonicalUrl } from "~/lib/seo";
 
-// Generated from the same nav the sidebar renders, so a new page is listed the
-// moment it is linked. `/playground` is left out on purpose: it only redirects.
-const urls = navGroups.flatMap(group => group.pages.map(page => canonicalUrl(page.href)));
+// Generated from the playground nav + docs manifest so every public page is listed
+// the moment it is linked. `/playground` is omitted on purpose: it only redirects.
+const urls = [
+  ...navGroups.flatMap(group => group.pages.map(page => canonicalUrl(page.href))),
+  ...docPages.map(page => canonicalUrl(page.routePath))
+];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

@@ -5,7 +5,7 @@ export const SITE_URL = "https://turnstile.marsidev.com";
 export const SITE_NAME = "React Turnstile";
 
 export const SITE_DESCRIPTION =
-  "Interactive playground and examples for @marsidev/react-turnstile, a React wrapper for Cloudflare Turnstile.";
+  "Documentation, API reference, and interactive playground for @marsidev/react-turnstile, a zero-dependency React wrapper for Cloudflare Turnstile.";
 
 /** Absolute URL for a route path, in the same shape the site links to and the
  * sitemap lists: no trailing slash except on the home page. */

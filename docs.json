@@ -2,6 +2,9 @@
   "name": "React Turnstile Docs",
   "description": "Zero-dependency Cloudflare Turnstile component for React, Next.js, TanStack Start, and SSR frameworks with TypeScript and imperative ref API.",
   "theme": "#f69b41",
+  "seo": {
+    "noindex": true
+  },
   "sidebar": [
     ["Getting started", "/"],
     ["Props", "/props"],

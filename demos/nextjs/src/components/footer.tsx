@@ -18,7 +18,7 @@ const Footer = ({ className, ...rest }: Props) => {
     >
       <div>
         Check the{" "}
-        <Link href="https://docs.page/marsidev/react-turnstile/" tabIndex={noTabbable ? -1 : 0}>
+        <Link href="https://turnstile.marsidev.com/docs" tabIndex={noTabbable ? -1 : 0}>
           docs
         </Link>
       </div>

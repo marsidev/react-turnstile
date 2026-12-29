@@ -26,7 +26,7 @@ The dev server will start:
 - Library build with hot module replacement (via tsdown)
 - Next.js demo app on port 3333
 
-Visit [http://localhost:3333](http://localhost:3333) to see the demo. To work on the playground site (`site/`) instead, run `pnpm site:dev`.
+Visit [http://localhost:3333](http://localhost:3333) to see the demo. To work on the docs and playground site (`site/`) instead, run `pnpm site:dev`.
 
 ## Development Workflow
 
@@ -104,7 +104,7 @@ On a fresh setup, install the Playwright browser binary once before running E2E 
 │   ├── dist/              # Build output
 │   └── package.json       # Library package config
 ├── demos/nextjs/          # Next.js demo app (drives the `nextjs` E2E suite)
-├── site/                  # Playground site (Cloudflare Workers / workerd)
+├── site/                  # Docs & interactive playground site (Cloudflare Workers / workerd)
 ├── docs/                  # Documentation
 └── test/                  # E2E tests (Playwright: `e2e/` and `site/`)
 ```
@@ -116,7 +116,7 @@ On a fresh setup, install the Playwright browser binary once before running E2E 
 3. **Make your changes** with clear, focused, **signed** commits (see below)
 4. **Build and run checks** before pushing: `pnpm lib:build && pnpm check && pnpm test`
 5. **Add a changeset** for any user-facing change: `pnpm changeset`
-6. **Test your changes** with the demo app (`pnpm dev`) or playground (`pnpm site:dev`)
+6. **Test your changes** with the demo app (`pnpm dev`) or docs/playground site (`pnpm site:dev`)
 7. **Submit a PR** with a clear description
 
 **Keep in mind:**
@@ -141,7 +141,7 @@ You don't need to publish anything — **releases are cut by the maintainers**. 
 
 ## Resources
 
-- **[📖 Documentation](https://docs.page/marsidev/react-turnstile/)**
+- **[📖 Documentation](https://turnstile.marsidev.com/docs)**
 - **[🕹️ Playground](https://turnstile.marsidev.com/)**
 - **[📦 NPM Package](https://npm.im/@marsidev/react-turnstile)**
 
