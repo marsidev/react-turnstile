@@ -3,7 +3,7 @@ import type {
   TurnstileServerValidationErrorCode,
   TurnstileServerValidationRequest,
   TurnstileServerValidationResponse
-} from "./types";
+} from "./server-types";
 
 export type {
   TurnstileRegion,
@@ -16,6 +16,7 @@ export const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/si
 export const CHINA_SITEVERIFY_URL = "https://challenges.cloudflare-cn.com/turnstile/v0/siteverify";
 export const MAX_TURNSTILE_TOKEN_LENGTH = 2048;
 export const DEFAULT_VERIFY_TIMEOUT_MS = 10_000;
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export type VerifyTurnstileFailureReason =
   | "invalid-secret"
@@ -180,7 +181,9 @@ function parseSiteverifyResponse(raw: unknown): TurnstileServerValidationRespons
     if (typeof raw.metadata.ephemeral_id === "string") {
       metadata.ephemeral_id = raw.metadata.ephemeral_id;
     }
-    parsed.metadata = metadata;
+    if (Object.keys(metadata).length > 0) {
+      parsed.metadata = metadata;
+    }
   }
 
   return parsed;
@@ -232,7 +235,12 @@ export async function verifyTurnstileToken(
     return fail("invalid-options");
   }
 
-  if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+  if (
+    typeof timeoutMs !== "number" ||
+    !Number.isFinite(timeoutMs) ||
+    timeoutMs <= 0 ||
+    timeoutMs > MAX_TIMEOUT_MS
+  ) {
     return fail("invalid-options");
   }
 
@@ -276,6 +284,17 @@ export async function verifyTurnstileToken(
     }
   }
 
+  if (
+    signal !== undefined &&
+    (typeof signal !== "object" ||
+      signal === null ||
+      typeof signal.aborted !== "boolean" ||
+      typeof signal.addEventListener !== "function" ||
+      typeof signal.removeEventListener !== "function")
+  ) {
+    return fail("invalid-options");
+  }
+
   if (typeof (customFetch ?? globalThis.fetch) !== "function") {
     return fail("invalid-options");
   }
@@ -299,15 +318,17 @@ export async function verifyTurnstileToken(
   const controller = new AbortController();
   let timedOut = false;
 
-  const onCallerAbort = () => {
-    controller.abort(signal?.reason);
-  };
-  signal?.addEventListener("abort", onCallerAbort, { once: true });
-
   const timer = setTimeout(() => {
+    if (controller.signal.aborted) return;
     timedOut = true;
     controller.abort();
   }, timeoutMs);
+
+  const onCallerAbort = () => {
+    clearTimeout(timer);
+    controller.abort(signal?.reason);
+  };
+  signal?.addEventListener("abort", onCallerAbort, { once: true });
 
   let res: Response;
   let rawJson: unknown;

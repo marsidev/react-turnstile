@@ -74,6 +74,8 @@ describe("verifyTurnstileToken", () => {
         { ...base, timeoutMs: 0 },
         { ...base, timeoutMs: -100 },
         { ...base, timeoutMs: Number.NaN },
+        { ...base, timeoutMs: 2_147_483_648 },
+        { ...base, signal: {} as AbortSignal },
         { ...base, maxAgeSeconds: 0 },
         { ...base, maxAgeSeconds: Number.POSITIVE_INFINITY },
         { ...base, region: "eu" as "world" }
@@ -260,7 +262,7 @@ describe("verifyTurnstileToken", () => {
       if (!cdataRes.ok) expect(cdataRes.reason).toBe("cdata-mismatch");
     });
 
-    it("rejects stale or missing challenge_ts when maxAgeSeconds is set", async () => {
+    it("rejects stale, missing, or malformed challenge_ts and allows slight future clock skew", async () => {
       const staleTs = new Date(Date.now() - 120_000).toISOString();
       const staleFetch = vi.fn<typeof globalThis.fetch>(async () =>
         jsonResponse({ success: true, "error-codes": [], challenge_ts: staleTs })
@@ -286,6 +288,54 @@ describe("verifyTurnstileToken", () => {
       });
       expect(missingRes.ok).toBe(false);
       if (!missingRes.ok) expect(missingRes.reason).toBe("token-expired");
+
+      const malformedTsFetch = vi.fn<typeof globalThis.fetch>(async () =>
+        jsonResponse({ success: true, "error-codes": [], challenge_ts: "not-a-date" })
+      );
+      const malformedRes = await verifyTurnstileToken({
+        secretKey: "secret",
+        token: "tok",
+        maxAgeSeconds: 60,
+        fetch: malformedTsFetch
+      });
+      expect(malformedRes.ok).toBe(false);
+      if (!malformedRes.ok) expect(malformedRes.reason).toBe("token-expired");
+
+      const futureSkewFetch = vi.fn<typeof globalThis.fetch>(async () =>
+        jsonResponse({
+          success: true,
+          "error-codes": [],
+          challenge_ts: new Date(Date.now() + 5_000).toISOString()
+        })
+      );
+      const skewRes = await verifyTurnstileToken({
+        secretKey: "secret",
+        token: "tok",
+        maxAgeSeconds: 60,
+        fetch: futureSkewFetch
+      });
+      expect(skewRes.ok).toBe(true);
+    });
+
+    it("omits metadata when Cloudflare returns only unmapped metadata keys", async () => {
+      const testingKeyMetaFetch = vi.fn<typeof globalThis.fetch>(async () =>
+        jsonResponse({
+          success: true,
+          "error-codes": [],
+          hostname: "example.com",
+          metadata: { result_with_testing_key: true }
+        })
+      );
+
+      const res = await verifyTurnstileToken({
+        secretKey: "secret",
+        token: "tok",
+        fetch: testingKeyMetaFetch
+      });
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect("metadata" in res.data).toBe(false);
+      }
     });
 
     it("sanitizes unknown fields and rejects non-boolean success values", async () => {
@@ -447,6 +497,51 @@ describe("verifyTurnstileToken", () => {
         fetch: slowFetch
       });
       expect(cancelled).toEqual({ ok: false, reason: "aborted", errorCodes: [] });
+    });
+
+    it("returns timeout or aborted when res.json() stalls and cleans up caller signal listener", async () => {
+      const stalledBodyFetch = vi.fn<typeof globalThis.fetch>(async (_url, init) => {
+        const res = new Response("{}", { status: 200 });
+        res.json = () =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+              reject(new DOMException("Aborted", "AbortError"));
+            });
+          });
+        return res;
+      });
+
+      const timedOut = await verifyTurnstileToken({
+        secretKey: "secret",
+        token: "tok",
+        timeoutMs: 25,
+        fetch: stalledBodyFetch
+      });
+      expect(timedOut).toEqual({ ok: false, reason: "timeout", errorCodes: [] });
+
+      const caller = new AbortController();
+      const removeSpy = vi.spyOn(caller.signal, "removeEventListener");
+      const abortOnBodyFetch = vi.fn<typeof globalThis.fetch>(async (_url, init) => {
+        const res = new Response("{}", { status: 200 });
+        res.json = () =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+              reject(new DOMException("Aborted", "AbortError"));
+            });
+            caller.abort();
+          });
+        return res;
+      });
+
+      const aborted = await verifyTurnstileToken({
+        secretKey: "secret",
+        token: "tok",
+        signal: caller.signal,
+        timeoutMs: 5_000,
+        fetch: abortOnBodyFetch
+      });
+      expect(aborted).toEqual({ ok: false, reason: "aborted", errorCodes: [] });
+      expect(removeSpy).toHaveBeenCalledWith("abort", expect.any(Function));
     });
   });
 });
