@@ -53,8 +53,9 @@ The public surface is small but the script/widget lifecycle is the part that spa
 - **`src/container.tsx`** — polymorphic container (`as` prop) via `forwardRef`.
 - **`src/turnstile.ts`** — types mirroring Cloudflare's upstream `window.turnstile` API (`RenderParameters`, etc.).
 - **`src/types.ts`** — the public types (`TurnstileProps`, `TurnstileInstance`, `ComponentRenderOptions`, `ScriptOptions`, server-validation response types).
+- **`src/server.ts`** - the `@marsidev/react-turnstile/server` subpath (`verifyTurnstileToken` and Siteverify constants/types), zero dependencies and no React/DOM imports.
 
-The published package has **zero runtime dependencies** (only `react`/`react-dom` peers) — keep it that way; it's a core selling point. Build output is **ESM-only** with a `'use client';` banner (Next.js compat), configured in `tsdown.config.ts`.
+The published package has **zero runtime dependencies** (only `react`/`react-dom` peers) — keep it that way; it's a core selling point. Build output is **ESM-only** (`index.js` with a `'use client';` banner for Next.js compat, and `server.js` without `'use client';` for server runtimes), configured in `tsdown.config.ts`.
 
 ## Conventions & gotchas
 

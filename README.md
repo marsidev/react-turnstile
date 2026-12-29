@@ -43,6 +43,7 @@
 * **All widget modes & sizes** - `normal`, `compact`, `flexible`, and `invisible`
 * **Imperative ref API** - `reset()`, `execute()`, `getResponse()`, `getResponsePromise()`, `isExpired()`, `render()`, `remove()`
 * **SSR & App Router ready** - Ships with `'use client'` banner for Next.js, TanStack Start, Remix, and React Router
+* **End-to-end validation** - Optional `@marsidev/react-turnstile/server` subpath with a zero-dependency `verifyTurnstileToken` helper
 * **TypeScript & supply-chain security** - Full upstream Turnstile types and npm OIDC provenance attestations
 
 ## Getting started
@@ -100,34 +101,25 @@ function LoginForm() {
 
 ### Server-side token validation
 
-Always verify the token on your server inside the protected handler before performing the action:
+Always verify the token on your server inside the protected handler before performing the action. You can use the built-in zero-dependency `@marsidev/react-turnstile/server` helper (works in Node, Cloudflare Workers, Next.js, TanStack Start, Bun, and Deno):
 
 ```ts
-import type { TurnstileServerValidationResponse } from '@marsidev/react-turnstile'
+import { verifyTurnstileToken } from '@marsidev/react-turnstile/server'
 
-const verifyEndpoint = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+const result = await verifyTurnstileToken({
+  secretKey: process.env.TURNSTILE_SECRET_KEY!,
+  token,
+  expectedAction: 'login',
+  allowedHostnames: ['example.com'],
+})
 
-async function verifyTurnstile(token: string, expectedAction: string, allowedHostname: string) {
-  try {
-    const res = await fetch(verifyEndpoint, {
-      method: 'POST',
-      body: new URLSearchParams({
-        secret: process.env.TURNSTILE_SECRET_KEY!,
-        response: token,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!res.ok) return false
-
-    const data = (await res.json()) as TurnstileServerValidationResponse
-    return data.success && data.action === expectedAction && data.hostname === allowedHostname
-  } catch {
-    return false
-  }
+if (!result.ok) {
+  // result.reason: "siteverify-rejected" | "hostname-mismatch" | "action-mismatch" | "timeout" | ...
+  return Response.json({ success: false }, { status: 403 })
 }
 ```
 
-See the full [server validation guide](https://docs.page/marsidev/react-turnstile/validating-a-token) and [interactive playground](https://turnstile.marsidev.com/) for complete examples, lifecycle debugging, and retry logic.
+See the full [server validation guide](https://docs.page/marsidev/react-turnstile/validating-a-token) and [interactive playground](https://turnstile.marsidev.com/) for complete Next.js, TanStack Start, and raw `fetch` examples.
 
 ## Why `@marsidev/react-turnstile`?
 

@@ -77,6 +77,8 @@ test("llms-full.txt bundles normalized docs without raw MDX tags or template pla
   expect(body).toContain("# Validating a token");
   expect(body).toContain("**Next.js App Router:**");
   expect(body).toContain("**TanStack Start:**");
+  expect(body).toContain("verifyTurnstileToken");
+  expect(body).toContain("@marsidev/react-turnstile/server");
   expect(body).toContain("createServerFn");
   expect(body).toContain(".validator(");
   expect(body).not.toContain(".inputValidator(");
