@@ -1,5 +1,11 @@
 # @marsidev/react-turnstile
 
+## 1.8.0
+
+### Minor Changes
+
+- [#414](https://github.com/marsidev/react-turnstile/pull/414) [`52316bc`](https://github.com/marsidev/react-turnstile/commit/52316bc62c816422141eeb9e0ead5efd220f530c) Thanks [@marsidev](https://github.com/marsidev)! - Add `@marsidev/react-turnstile/server` subpath export with a zero-dependency `verifyTurnstileToken` helper for fail-closed server-side Siteverify validation (hostname, action, cData, token age, timeout, China region, and idempotency key support).
+
 ## 1.7.0
 
 ### Minor Changes
