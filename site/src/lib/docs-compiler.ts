@@ -155,22 +155,29 @@ function docSlugFromPath(docsPath: string): string {
 }
 
 function resolveInternalHref(rawHref: string): { href: string; external: boolean } {
-  if (/^https?:\/\//.test(rawHref)) {
-    return { href: rawHref, external: true };
+  const trimmed = rawHref.trim();
+  if (/^(?:javascript|data|vbscript):/i.test(trimmed)) {
+    return { href: "#", external: false };
   }
-  if (rawHref.startsWith("#")) {
-    return { href: rawHref, external: false };
+  if (/^(?:https?:\/\/|mailto:)/i.test(trimmed)) {
+    return { href: trimmed, external: true };
   }
-  if (rawHref === "/") {
+  if (trimmed.startsWith("//")) {
+    return { href: `https:${trimmed}`, external: true };
+  }
+  if (trimmed.startsWith("#")) {
+    return { href: trimmed, external: false };
+  }
+  if (trimmed === "/") {
     return { href: "/docs", external: false };
   }
-  if (rawHref.startsWith("/docs") || rawHref.startsWith("/examples")) {
-    return { href: rawHref, external: false };
+  if (/^\/(?:docs|examples)(?:$|[/?#])/.test(trimmed)) {
+    return { href: trimmed, external: false };
   }
-  if (rawHref.startsWith("/")) {
-    return { href: `/docs${rawHref}`, external: false };
+  if (trimmed.startsWith("/")) {
+    return { href: `/docs${trimmed}`, external: false };
   }
-  return { href: rawHref, external: false };
+  return { href: trimmed, external: false };
 }
 
 function resolveAbsoluteDocUrl(rawPath: string): string {
@@ -204,37 +211,48 @@ function parseTabsBlock(tabsBlock: string): ParsedTabItem[] {
   return items;
 }
 
+const BLOCK_SPLIT_PATTERN = /(```[\s\S]*?```|<Tabs\b[\s\S]*?<\/Tabs>|<Info>[\s\S]*?<\/Info>)/g;
+
 /** Convert docs MDX into clean standard Markdown for `.md`, Copy page, and `llms-full.txt`. */
 function normalizeToMarkdown(body: string, variables: Record<string, string>): string {
-  let text = interpolateVariables(body, variables);
+  const interpolated = interpolateVariables(body, variables);
+  const parts: string[] = [];
+  let last = 0;
 
-  text = text.replace(/<Tabs\b[\s\S]*?<\/Tabs>/g, tabsBlock =>
-    parseTabsBlock(tabsBlock)
-      .map(item => `**${item.label}:**\n\n${item.body}`)
-      .join("\n\n")
-  );
+  const rewriteLinks = (segment: string) =>
+    segment.replace(
+      /(?<!!)\[([^\]]+)\]\((\/[^)\s]+)\)/g,
+      (_match, label: string, linkPath: string) => `[${label}](${resolveAbsoluteDocUrl(linkPath)})`
+    );
 
-  text = text.replace(/<Info>([\s\S]*?)<\/Info>/g, (_match, inner: string) =>
-    dedent(inner)
-      .split("\n")
-      .map(line => (line.trim().length > 0 ? `> ${line}` : ">"))
-      .join("\n")
-  );
+  for (const match of interpolated.matchAll(BLOCK_SPLIT_PATTERN)) {
+    parts.push(rewriteLinks(interpolated.slice(last, match.index)));
+    const raw = match[0];
+    if (raw.startsWith("```")) {
+      parts.push(raw);
+    } else if (raw.startsWith("<Tabs")) {
+      parts.push(
+        parseTabsBlock(raw)
+          .map(item => `**${item.label}:**\n\n${normalizeToMarkdown(item.body, {})}`)
+          .join("\n\n")
+      );
+    } else {
+      const inner = dedent(raw.match(/<Info>([\s\S]*?)<\/Info>/)?.[1] ?? "");
+      parts.push(
+        rewriteLinks(inner)
+          .split("\n")
+          .map(line => (line.trim().length > 0 ? `> ${line}` : ">"))
+          .join("\n")
+      );
+    }
+    last = match.index + raw.length;
+  }
+  parts.push(rewriteLinks(interpolated.slice(last)));
 
-  text = text
-    .split(/(```[\s\S]*?```)/g)
-    .map((segment, index) =>
-      index % 2 === 1
-        ? segment
-        : segment.replace(
-            /(?<!!)\[([^\]]+)\]\((\/[^)\s]+)\)/g,
-            (_match, label: string, linkPath: string) =>
-              `[${label}](${resolveAbsoluteDocUrl(linkPath)})`
-          )
-    )
-    .join("");
-
-  return text.replace(/\n{3,}/g, "\n\n").trim();
+  return parts
+    .join("")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function slugifyHeading(text: string): string {
@@ -412,8 +430,6 @@ function convertMdastNodes(nodes: readonly RootContent[], ctx: ParseContext): Do
 
   return blocks;
 }
-
-const BLOCK_SPLIT_PATTERN = /(```[\s\S]*?```|<Tabs\b[\s\S]*?<\/Tabs>|<Info>[\s\S]*?<\/Info>)/g;
 
 /** Split top-level `<Tabs>`/`<Info>` outside code fences and parse remaining Markdown via `remark`. */
 function parseMdxBlocks(source: string, ctx: ParseContext): DocBlock[] {

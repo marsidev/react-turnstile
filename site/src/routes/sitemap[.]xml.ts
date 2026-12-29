@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { navGroups } from "~/lib/constants";
-import { docPages } from "~/lib/docs";
+import { docPages } from "~/lib/docs-pages";
 import { canonicalUrl } from "~/lib/seo";
 
 // Generated from the playground nav + docs manifest so every public page is listed

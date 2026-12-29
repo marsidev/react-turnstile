@@ -2,7 +2,6 @@ import { CommandPalette, type HighlightRange } from "@cloudflare/kumo/components
 import {
   BookOpenIcon,
   CodeIcon,
-  FileTextIcon,
   GithubLogoIcon,
   HashIcon,
   PlayIcon,
@@ -121,8 +120,9 @@ function toHighlightRanges(indices?: readonly RangeTuple[]): HighlightRange[] | 
   return indices.map(([start, end]) => [start, end]);
 }
 
-function itemIcon(kind: PaletteItem["kind"]) {
-  switch (kind) {
+function itemIcon(item: PaletteItem) {
+  if (item.id === "res:github") return <GithubLogoIcon size={16} />;
+  switch (item.kind) {
     case "page": {
       return <BookOpenIcon size={16} />;
     }
@@ -137,7 +137,7 @@ function itemIcon(kind: PaletteItem["kind"]) {
       return <PlayIcon size={16} />;
     }
     case "resource": {
-      return <FileTextIcon size={16} />;
+      return <TerminalWindowIcon size={16} />;
     }
   }
 }
@@ -255,15 +255,7 @@ export function SearchCommand({
                       breadcrumbs={item.breadcrumbs}
                       description={item.description}
                       external={item.external}
-                      icon={
-                        item.id === "res:github" ? (
-                          <GithubLogoIcon size={16} />
-                        ) : item.kind === "resource" ? (
-                          <TerminalWindowIcon size={16} />
-                        ) : (
-                          itemIcon(item.kind)
-                        )
-                      }
+                      icon={itemIcon(item)}
                       title={item.title}
                       titleHighlights={item.titleHighlights}
                       value={item}

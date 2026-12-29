@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getIndexDoc, markdownResponse } from "~/lib/docs";
+import { markdownResponse } from "~/lib/docs";
+import { getIndexDoc } from "~/lib/docs-pages";
 
 const indexDoc = getIndexDoc();
 

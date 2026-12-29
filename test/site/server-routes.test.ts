@@ -113,6 +113,21 @@ test("docs routes honor Accept: text/markdown content negotiation and set Vary: 
   expect(body).toContain("# Props");
   expect(body).toContain(`${SITE_URL}/docs/props#render-options`);
 
+  const indexMdRes = await request.get("/docs", {
+    headers: { accept: "text/markdown" }
+  });
+  expect(indexMdRes.status()).toBe(200);
+  expect(indexMdRes.headers()["content-type"]).toContain("text/markdown");
+  expect(indexMdRes.headers().vary?.toLowerCase()).toContain("accept");
+  expect(await indexMdRes.text()).toContain("# Getting started");
+
+  const htmlPreferredRes = await request.get("/docs/props", {
+    headers: { accept: "text/html, text/markdown;q=0.5" }
+  });
+  expect(htmlPreferredRes.status()).toBe(200);
+  expect(htmlPreferredRes.headers()["content-type"]).toContain("text/html");
+  expect(htmlPreferredRes.headers().vary?.toLowerCase()).toContain("accept");
+
   for (const path of ["/docs", "/docs/props"]) {
     const htmlRes = await request.get(path, { headers: { accept: "text/html" } });
     expect(htmlRes.status()).toBe(200);

@@ -1,25 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocPageView } from "~/components/docs/doc-page-view";
-import { docHead, getIndexDoc, isMarkdownPreferred, markdownResponse } from "~/lib/docs";
-
-const indexDoc = getIndexDoc();
+import { docHead, isMarkdownPreferred, markdownResponse } from "~/lib/docs";
 
 export const Route = createFileRoute("/docs/")({
   server: {
     handlers: {
-      GET: ({ request, next }) => {
+      GET: async ({ request, next }) => {
         if (isMarkdownPreferred(request)) {
-          return markdownResponse(indexDoc.markdown, true);
+          const { getIndexDoc } = await import("~/lib/docs-pages");
+          return markdownResponse(getIndexDoc().markdown, true);
         }
         return next();
       }
     }
   },
+  loader: async () => {
+    const { getIndexDoc } = await import("~/lib/docs-pages");
+    return getIndexDoc();
+  },
   headers: () => ({ Vary: "Accept" }),
-  head: () => docHead(indexDoc),
+  head: ({ loaderData }) => (loaderData ? docHead(loaderData) : {}),
   component: DocsIndexPage
 });
 
 function DocsIndexPage() {
+  const indexDoc = Route.useLoaderData();
   return <DocPageView doc={indexDoc} />;
 }

@@ -14,7 +14,7 @@ test("docs index renders getting started, switches package manager tabs, and nav
   await page.getByRole("link", { name: /Next.*Props/i }).click();
   await expect(page).toHaveURL(/\/docs\/props$/);
   await expect(page.getByRole("heading", { level: 1, name: "Props" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "Render Options" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Render Options" })).toBeVisible();
 });
 
 test("validating-a-token switches between Next.js and TanStack Start tabs and shows API reference", async ({

@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DocPageView } from "~/components/docs/doc-page-view";
-import { docHead, getDocBySlug, isMarkdownPreferred, markdownResponse } from "~/lib/docs";
+import { docHead, isMarkdownPreferred, markdownResponse } from "~/lib/docs";
 
 export const Route = createFileRoute("/docs/$slug")({
   server: {
     handlers: {
-      GET: ({ params, request, next }) => {
+      GET: async ({ params, request, next }) => {
         if (params.slug.endsWith(".md")) {
           const rawSlug = params.slug.slice(0, -3);
+          const { getDocBySlug } = await import("~/lib/docs-pages");
           const doc = rawSlug === "index" ? undefined : getDocBySlug(rawSlug);
           if (!doc) {
             return new Response("Not Found", {
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/docs/$slug")({
         }
 
         if (isMarkdownPreferred(request)) {
+          const { getDocBySlug } = await import("~/lib/docs-pages");
           const doc = params.slug === "index" ? undefined : getDocBySlug(params.slug);
           if (!doc) {
             return new Response("Not Found", {
@@ -33,7 +35,8 @@ export const Route = createFileRoute("/docs/$slug")({
       }
     }
   },
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const { getDocBySlug } = await import("~/lib/docs-pages");
     const doc = getDocBySlug(params.slug);
     if (!doc || params.slug === "index") {
       throw notFound();

@@ -1,5 +1,5 @@
 import { navGroups, NPM_URL, REPO_URL } from "~/lib/constants";
-import { docPages } from "~/lib/docs";
+import { docPages } from "~/lib/docs-pages";
 import { canonicalUrl, SITE_URL } from "~/lib/seo";
 
 export const llmsTxtBody = (() => {
