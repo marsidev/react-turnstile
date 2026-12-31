@@ -70,7 +70,7 @@
     "@types/jest": "30.0.0",
     "jsdom": "31.3.0",
     "publint": "0.3.25",
-    "tsdown": "0.23.11",
+    "tsdown": "0.23.13",
     "typescript": "7.1.2",
     "vite": "8.4.4",
     "vitest": "5.1.2"
