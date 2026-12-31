@@ -8,17 +8,8 @@
     <a href="https://www.npmjs.com/package/@marsidev/react-turnstile">
       <img src="https://img.shields.io/npm/v/%40marsidev%2Freact-turnstile?style=flat-square&color=f58d1a" alt="npm version" />
     </a>
-    <a href="https://www.npmjs.com/package/@marsidev/react-turnstile">
-      <img src="https://img.shields.io/npm/dm/%40marsidev%2Freact-turnstile?style=flat-square&color=f58d1a" alt="npm monthly downloads" />
-    </a>
-    <a href="https://bundlephobia.com/package/@marsidev/react-turnstile">
-      <img src="https://img.shields.io/bundlephobia/minzip/%40marsidev%2Freact-turnstile?style=flat-square&color=f58d1a" alt="minzipped size" />
-    </a>
     <a href="https://socket.dev/npm/package/@marsidev/react-turnstile">
       <img src="https://badge.socket.dev/npm/package/@marsidev/react-turnstile" alt="Socket Score" />
-    </a>
-    <a href="https://github.com/marsidev/react-turnstile/stargazers">
-      <img src="https://img.shields.io/github/stars/marsidev/react-turnstile?style=flat-square&color=f58d1a" alt="GitHub stars" />
     </a>
     <a href="https://github.com/marsidev/react-turnstile/blob/main/LICENSE">
       <img src="https://img.shields.io/npm/l/%40marsidev%2Freact-turnstile?style=flat-square&color=f58d1a" alt="MIT license" />
@@ -32,6 +23,16 @@
     &nbsp;&nbsp;
     <a href="https://turnstile.marsidev.com/llms.txt">🤖 llms.txt →</a>
   </h3>
+
+  <p>
+    <a href="https://pulso.marsidev.com/?kind=combo&amp;repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;style=banner&amp;accent=f58d1a">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;style=banner&amp;theme=dark&amp;accent=f58d1a" />
+        <source media="(prefers-color-scheme: light)" srcset="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;style=banner&amp;accent=f58d1a" />
+        <img alt="marsidev/react-turnstile traction" src="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;style=banner&amp;accent=f58d1a" />
+      </picture>
+    </a>
+  </p>
 </div>
 
 ## Features
@@ -141,13 +142,13 @@ Using Claude, Cursor, Codex, or another coding assistant? Point it to the Markdo
 - Full reference: [`https://turnstile.marsidev.com/llms-full.txt`](https://turnstile.marsidev.com/llms-full.txt)
 - Per-page Markdown: append `.md` to any docs page (for example, [`https://turnstile.marsidev.com/docs/validating-a-token.md`](https://turnstile.marsidev.com/docs/validating-a-token.md))
 
-## Star History
+## Traction
 
-<a href="https://www.star-history.com/?type=date&repos=marsidev%2Freact-turnstile">
+<a href="https://pulso.marsidev.com/?kind=combo&amp;repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;accent=f58d1a&amp;releases=minor">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=marsidev/react-turnstile&type=date&theme=dark&legend=top-left&sealed_token=KQdjIGHECVHvmhDa4RwnH3fMkCaF_n21hbERbJPn3mr2iN2BTUntMVwDF0vgTrLcZBAZVsk7PrQJLzvv9S7Sfr6mWDUf3EIQqf8po7tzK1x8CtUsb-_L9y9awseOecUW_cpT-eaNROn_eH-xOzh7TEQDjpj-5oQTttxF9aUCdGvBnhk7VdMKkBIn-73z" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=marsidev/react-turnstile&type=date&legend=top-left&sealed_token=KQdjIGHECVHvmhDa4RwnH3fMkCaF_n21hbERbJPn3mr2iN2BTUntMVwDF0vgTrLcZBAZVsk7PrQJLzvv9S7Sfr6mWDUf3EIQqf8po7tzK1x8CtUsb-_L9y9awseOecUW_cpT-eaNROn_eH-xOzh7TEQDjpj-5oQTttxF9aUCdGvBnhk7VdMKkBIn-73z" />
-    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=marsidev/react-turnstile&type=date&legend=top-left&sealed_token=KQdjIGHECVHvmhDa4RwnH3fMkCaF_n21hbERbJPn3mr2iN2BTUntMVwDF0vgTrLcZBAZVsk7PrQJLzvv9S7Sfr6mWDUf3EIQqf8po7tzK1x8CtUsb-_L9y9awseOecUW_cpT-eaNROn_eH-xOzh7TEQDjpj-5oQTttxF9aUCdGvBnhk7VdMKkBIn-73z" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;theme=dark&amp;accent=f58d1a&amp;releases=minor" />
+    <source media="(prefers-color-scheme: light)" srcset="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;accent=f58d1a&amp;releases=minor" />
+    <img alt="marsidev/react-turnstile traction" src="https://pulso.marsidev.com/combo?repo=marsidev%2Freact-turnstile&amp;pkg=%40marsidev%2Freact-turnstile&amp;accent=f58d1a&amp;releases=minor" />
   </picture>
 </a>
 
